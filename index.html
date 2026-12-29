@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roku Remote</title>
+<meta name="theme-color" content="#0b0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Roku Remote">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body, button { touch-action: manipulation; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top, #1e2634, #0b0e14 70%);
+    color: #e6edf3;
+  }
+  .remote {
+    width: min(360px, 100%);
+    padding: 20px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, #242c3a, #151a24);
+    box-shadow: 0 20px 50px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.06);
+    border: 1px solid #313b4d;
+  }
+  header { text-align: center; margin-bottom: 14px; }
+  h1 { margin: 0 0 4px; font-size: 17px; letter-spacing: .04em; }
+  .status { font-size: 12px; color: #8b98a9; min-height: 16px; }
+  .device-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+  select {
+    flex: 1; min-width: 0; padding: 10px 12px;
+    background: #0f141d; color: #e6edf3;
+    border: 1px solid #354155; border-radius: 10px; font-size: 14px;
+  }
+  .icon-btn {
+    padding: 10px 12px; flex: 0 0 auto; font-size: 14px;
+  }
+  .tv-panel {
+    display: none;
+    margin-bottom: 14px; padding: 12px;
+    background: #0f141d; border: 1px solid #2d384b; border-radius: 12px;
+  }
+  .tv-panel.open { display: block; }
+  .tv-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .tv-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; background: #182030; border-radius: 8px; font-size: 13px;
+  }
+  .tv-item small { color: #8b98a9; display: block; font-size: 11px; }
+  .tv-del {
+    padding: 4px 8px; font-size: 12px; border-radius: 6px;
+    background: #3f1d24; border-color: #7f1d1d; color: #fca5a5;
+  }
+  .tv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tv-form input {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid #354155; background: #151c29; color: #e6edf3; font-size: 13px;
+  }
+  .tv-form button { grid-column: span 2; padding: 9px; font-size: 13px; }
+  .pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  button {
+    padding: 13px 6px;
+    border: 1px solid #3a465a;
+    border-radius: 12px;
+    background: #1b222f;
+    color: #e6edf3;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .1s, transform .06s;
+    user-select: none;
+  }
+  button:hover { background: #283346; }
+  button:active { transform: scale(.95); background: #3c4a63; }
+  button.ok { background: #2563eb; border-color: #3b82f6; }
+  button.ok:hover { background: #1d4ed8; }
+  button.power { background: #7f1d1d; border-color: #b91c1c; }
+  button.power:hover { background: #991b1b; }
+  .empty { visibility: hidden; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .row.two { grid-template-columns: repeat(2, 1fr); }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #7d8da3; margin: 14px 0 6px; }
+  .apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .apps button { font-size: 13px; font-weight: 500; }
+  #log {
+    margin-top: 14px; padding: 8px 10px; min-height: 38px;
+    background: #0d1119; border: 1px solid #283244; border-radius: 8px;
+    font-family: ui-monospace, monospace; font-size: 11px; color: #8b98a9;
+    overflow-wrap: anywhere;
+  }
+</style>
+</head>
+<body>
+<div class="remote">
+  <header>
+    <h1>Roku Remote</h1>
+    <div class="status" id="status">Ready</div>
+  </header>
+  <div class="device-bar">
+    <select id="device" aria-label="Select Roku TV"></select>
+    <button type="button" id="manage-btn" class="icon-btn" title="Manage TVs" aria-label="Manage TVs">⚙</button>
+  </div>
+  <div class="tv-panel" id="tv-panel">
+    <div class="tv-list" id="tv-list"></div>
+    <form class="tv-form" id="tv-form">
+      <input id="tv-name" type="text" placeholder="TV name (e.g. Living Room)" required>
+      <input id="tv-ip" type="text" inputmode="decimal" placeholder="IP (e.g. 192.168.1.14)" required>
+      <button type="submit" class="ok">Add TV</button>
+    </form>
+  </div>
+  <div class="pad">
+    <div class="empty"></div><button data-key="Up">▲</button><div class="empty"></div>
+    <button data-key="Left">◀</button><button data-key="Select" class="ok">OK</button><button data-key="Right">▶</button>
+    <div class="empty"></div><button data-key="Down">▼</button><div class="empty"></div>
+  </div>
+  <div class="row">
+    <button data-key="Back">Back</button><button data-key="Home">Home</button><button data-key="Info">Info</button>
+  </div>
+  <div class="label">Playback</div>
+  <div class="row">
+    <button data-key="Rev">⏪</button><button data-key="Play">▶/❚❚</button><button data-key="Fwd">⏩</button>
+  </div>
+  <div class="label">Volume &amp; Power</div>
+  <div class="row">
+    <button data-key="VolumeDown">Vol −</button><button data-key="VolumeUp">Vol +</button><button data-key="VolumeMute">Mute</button>
+    <button data-key="PowerOff" class="power">Power Off</button><button data-key="ChannelUp">Ch +</button><button data-key="ChannelDown">Ch −</button>
+  </div>
+  <div class="label">Inputs</div>
+  <div class="row">
+    <button data-key="InputTuner">Tuner</button><button data-key="InputHDMI1">HDMI 1</button><button data-key="InputHDMI2">HDMI 2</button>
+  </div>
+  <div class="row two">
+    <button data-key="InputHDMI3">HDMI 3</button><button data-key="InputHDMI4">HDMI 4</button>
+  </div>
+  <div class="label">Apps</div>
+  <div class="apps">
+    <button data-launch="12">Netflix</button>
+    <button data-launch="837">YouTube</button>
+    <button data-launch="31012">Hulu</button>
+    <button data-launch="13">Amazon Video</button>
+  </div>
+  <div id="log">Ready.</div>
+</div>
+<script>
+const STORAGE_TVS = 'roku_tvs_v1';
+const STORAGE_SELECTED = 'roku_device';
+
+const deviceSelect = document.getElementById('device');
+const statusEl = document.getElementById('status');
+const logEl = document.getElementById('log');
+const manageBtn = document.getElementById('manage-btn');
+const tvPanel = document.getElementById('tv-panel');
+const tvListEl = document.getElementById('tv-list');
+const tvForm = document.getElementById('tv-form');
+const tvNameInput = document.getElementById('tv-name');
+const tvIpInput = document.getElementById('tv-ip');
+
+let useProxy = false;
+let devices = {};
+
+function log(msg) { logEl.textContent = msg; }
+
+function loadStoredDevices() {
+  try {
+    const raw = localStorage.getItem(STORAGE_TVS);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveStoredDevices(map) {
+  localStorage.setItem(STORAGE_TVS, JSON.stringify(map));
+}
+
+function importFromHash() {
+  if (!location.hash.startsWith('#add=')) return false;
+  const spec = decodeURIComponent(location.hash.slice(5));
+  const map = loadStoredDevices();
+  let added = 0;
+  for (const entry of spec.split(',')) {
+    const idx = entry.lastIndexOf(':');
+    if (idx < 1) continue;
+    const name = entry.slice(0, idx).trim();
+    const ip = entry.slice(idx + 1).trim();
+    if (name && ip) { map[ip] = name; added++; }
+  }
+  if (added > 0) {
+    saveStoredDevices(map);
+    history.replaceState(null, '', location.pathname + location.search);
+    log(`Saved ${added} TV(s) on this device.`);
+    return true;
+  }
+  return false;
+}
+
+function renderDevices(tls) {
+  const saved = localStorage.getItem(STORAGE_SELECTED);
+  const entries = Object.entries(devices);
+  deviceSelect.innerHTML = '';
+  tvListEl.innerHTML = '';
+
+  if (entries.length === 0) {
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = 'No TVs added yet — tap ⚙';
+    deviceSelect.appendChild(opt);
+    tvPanel.classList.add('open');
+    return;
+  }
+
+  for (const [ip, name] of entries) {
+    const opt = document.createElement('option');
+    opt.value = ip;
+    opt.textContent = `${name} (${ip})${tls && tls[ip] ? ' [TLS]' : ''}`;
+    deviceSelect.appendChild(opt);
+
+    if (!useProxy) {
+      const row = document.createElement('div');
+      row.className = 'tv-item';
+      const info = document.createElement('span');
+      const strong = document.createElement('strong');
+      strong.textContent = name;
+      const small = document.createElement('small');
+      small.textContent = ip;
+      info.append(strong, small);
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'tv-del';
+      del.textContent = 'Remove';
+      del.addEventListener('click', () => {
+        delete devices[ip];
+        saveStoredDevices(devices);
+        renderDevices(null);
+      });
+      row.append(info, del);
+      tvListEl.appendChild(row);
+    }
+  }
+  if (saved && devices[saved]) deviceSelect.value = saved;
+}
+
+async function init() {
+  importFromHash();
+  statusEl.textContent = 'Connecting…';
+  try {
+    const res = await fetch('api/devices');
+    const ctype = res.headers.get('content-type') || '';
+    if (!res.ok || !ctype.includes('application/json')) throw new Error('static');
+    const data = await res.json();
+    useProxy = true;
+    manageBtn.style.display = 'none';
+    devices = data.devices || {};
+    renderDevices(data.tls);
+    await checkStatus();
+    setInterval(checkStatus, 15000);
+  } catch {
+    useProxy = false;
+    devices = loadStoredDevices();
+    renderDevices(null);
+    statusEl.textContent = location.protocol === 'https:'
+      ? 'Open over http:// to reach local TVs'
+      : 'Direct LAN mode · Ready';
+  }
+}
+
+async function ecp(path) {
+  const ip = deviceSelect.value;
+  if (!ip) {
+    tvPanel.classList.add('open');
+    log('Add a TV IP first using ⚙.');
+    return null;
+  }
+  if (useProxy) {
+    const url = `api/ecp?ip=${encodeURIComponent(ip)}&path=${encodeURIComponent(path)}`;
+    try {
+      const res = await fetch(url, { method: path.startsWith('/keypress') || path.startsWith('/launch') ? 'POST' : 'GET' });
+      const text = await res.text();
+      if (res.status === 403) throw new Error('Blocked by Roku limited ECP mode (403)');
+      if (!res.ok) throw new Error(`HTTP ${res.status}${text ? ': ' + text.slice(0, 80) : ''}`);
+      log(`${ip} ${path} → ${res.status}`);
+      return text;
+    } catch (e) {
+      log('Error: ' + e.message);
+      return null;
+    }
+  }
+
+  const url = `http://${ip}:8060${path}`;
+  try {
+    await fetch(url, { method: 'POST', mode: 'no-cors' });
+    log(`Sent ${path} → ${ip}`);
+    return '';
+  } catch (e) {
+    if (location.protocol === 'https:') {
+      log('Blocked by HTTPS Mixed Content — open http://' + location.host + location.pathname);
+    } else {
+      log('Error: ' + e.message);
+    }
+    return null;
+  }
+}
+
+async function checkStatus() {
+  if (!useProxy) return;
+  const xml = await ecp('/query/device-info');
+  if (!xml) { statusEl.textContent = 'Unreachable'; return; }
+  const get = tag => {
+    const m = xml.match(new RegExp(`<${tag}>([^<]*)</${tag}>`));
+    return m ? m[1] : '';
+  };
+  const power = get('power-mode') || 'Unknown';
+  statusEl.textContent = `${power} · ${get('user-device-location')} · Roku OS ${get('software-version')}`;
+}
+
+manageBtn.addEventListener('click', () => {
+  tvPanel.classList.toggle('open');
+});
+
+tvForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = tvNameInput.value.trim();
+  const ip = tvIpInput.value.trim();
+  if (!name || !ip) return;
+  devices[ip] = name;
+  saveStoredDevices(devices);
+  localStorage.setItem(STORAGE_SELECTED, ip);
+  tvNameInput.value = '';
+  tvIpInput.value = '';
+  renderDevices(null);
+  tvPanel.classList.remove('open');
+  log(`Added ${name} (${ip})`);
+});
+
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.key) {
+    await ecp('/keypress/' + encodeURIComponent(btn.dataset.key));
+    if (useProxy) setTimeout(checkStatus, 300);
+  } else if (btn.dataset.launch) {
+    await ecp('/launch/' + encodeURIComponent(btn.dataset.launch));
+  }
+});
+
+deviceSelect.addEventListener('change', () => {
+  localStorage.setItem(STORAGE_SELECTED, deviceSelect.value);
+  if (useProxy) checkStatus();
+});
+
+init();
+</script>
+</body>
+</html>
