@@ -1,19 +1,26 @@
 {
   "name": "Roku Remote",
   "short_name": "Roku",
-  "description": "Wi-Fi remote control for home Roku TVs",
+  "description": "Native-feel Wi-Fi remote control for home Roku TVs",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone"],
   "orientation": "portrait",
-  "background_color": "#0b0e14",
-  "theme_color": "#0b0e14",
+  "background_color": "#08080d",
+  "theme_color": "#08080d",
   "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",

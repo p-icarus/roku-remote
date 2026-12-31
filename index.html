@@ -2,371 +2,2783 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Roku Remote</title>
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#08080d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Roku Remote">
+<meta name="apple-mobile-web-app-title" content="Roku">
+<meta name="app-build" content="2026.12.31.2">
+<meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body, button { touch-action: manipulation; }
-  body {
+  :root {
+    color-scheme: dark;
+    --bg-deep: #08080d;
+    --bg-chassis: #0e1017;
+    --surface-1: #171924;
+    --surface-2: #1f2231;
+    --surface-3: #282c3f;
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --border-hi: rgba(255, 255, 255, 0.13);
+    --text-primary: #f4f6fb;
+    --text-secondary: #949bb0;
+    --text-muted: #5e657a;
+    --accent: #8b5cf6;
+    --accent-bright: #a78bfa;
+    --accent-deep: #6d28d9;
+    --accent-glow: rgba(139, 92, 246, 0.42);
+    --danger: #f87171;
+    --danger-bg: rgba(239, 68, 68, 0.14);
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --sheet-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
     margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  input, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  body {
     display: flex;
     justify-content: center;
+    align-items: stretch;
+    background:
+      radial-gradient(130% 55% at 50% -15%, rgba(124, 58, 237, 0.2), transparent 60%),
+      var(--bg-deep);
+  }
+
+  /* App Shell: Edge-to-edge native on phone, sleek hardware chassis on tablet/desktop */
+  .app-shell {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding:
+      calc(var(--safe-top) + 10px)
+      calc(var(--safe-right) + 18px)
+      calc(var(--safe-bottom) + 10px)
+      calc(var(--safe-left) + 18px);
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  @media (min-width: 500px) and (min-height: 760px) {
+    body {
+      align-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 20%, #1a1630 0%, #07070b 70%);
+    }
+    .app-shell {
+      height: min(860px, 95dvh);
+      max-width: 396px;
+      border-radius: 44px;
+      background:
+        radial-gradient(120% 50% at 50% -10%, rgba(139, 92, 246, 0.18), transparent 60%),
+        linear-gradient(180deg, #12141e 0%, #0a0b10 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        0 35px 90px rgba(0, 0, 0, 0.75),
+        0 0 0 6px rgba(255, 255, 255, 0.02),
+        inset 0 1px 1px rgba(255, 255, 255, 0.12);
+      padding: 20px 22px 18px;
+    }
+  }
+
+  /* Generic tactile hardware key */
+  .key {
+    position: relative;
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    background: linear-gradient(180deg, #1e2130 0%, #141621 100%);
+    color: var(--text-primary);
+    border-radius: 18px;
+    display: inline-flex;
     align-items: center;
-    font-family: system-ui, -apple-system, sans-serif;
-    background: radial-gradient(circle at top, #1e2634, #0b0e14 70%);
-    color: #e6edf3;
+    justify-content: center;
+    gap: 6px;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow:
+      0 5px 14px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    transition:
+      transform 0.16s var(--spring),
+      background 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease;
+    touch-action: none;
   }
-  .remote {
-    width: min(360px, 100%);
-    padding: 20px;
-    border-radius: 24px;
-    background: linear-gradient(160deg, #242c3a, #151a24);
-    box-shadow: 0 20px 50px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.06);
-    border: 1px solid #313b4d;
+
+  .key svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    pointer-events: none;
   }
-  header { text-align: center; margin-bottom: 14px; }
-  h1 { margin: 0 0 4px; font-size: 17px; letter-spacing: .04em; }
-  .status { font-size: 12px; color: #8b98a9; min-height: 16px; }
-  .device-bar { display: flex; gap: 8px; margin-bottom: 14px; }
-  select {
-    flex: 1; min-width: 0; padding: 10px 12px;
-    background: #0f141d; color: #e6edf3;
-    border: 1px solid #354155; border-radius: 10px; font-size: 14px;
+
+  .key.is-pressed,
+  .key:active {
+    transform: scale(0.93);
+    background: linear-gradient(180deg, #2b2f45 0%, #1e2233 100%);
+    border-color: rgba(167, 139, 250, 0.45);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.5),
+      0 0 18px rgba(139, 92, 246, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
-  .icon-btn {
-    padding: 10px 12px; flex: 0 0 auto; font-size: 14px;
+
+  /* Top Header Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 48px;
+    flex-shrink: 0;
   }
-  .tv-panel {
+
+  .tv-pill {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    background: rgba(25, 28, 40, 0.85);
+    border: 1px solid var(--border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.16s var(--spring), border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .tv-pill:active {
+    transform: scale(0.97);
+    background: rgba(36, 40, 58, 0.95);
+  }
+
+  .status-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--emerald);
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  }
+
+  .status-led.warn {
+    background: var(--amber);
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+  }
+
+  .status-led.tx {
+    background: #c084fc;
+    box-shadow: 0 0 14px #a855f7, 0 0 4px #ffffff;
+    transform: scale(1.35);
+  }
+
+  .tv-pill-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .tv-pill-name {
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tv-pill-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+
+  .tv-pill-chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .power-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    color: var(--danger);
+    background: linear-gradient(180deg, #251922 0%, #171118 100%);
+    border-color: rgba(248, 113, 113, 0.22);
+  }
+
+  .power-btn.is-pressed,
+  .power-btn:active {
+    background: linear-gradient(180deg, #3b1c26 0%, #27131a 100%);
+    border-color: rgba(248, 113, 113, 0.6);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+  }
+
+  /* HTTPS Mixed Content Smart Banner (only shown if opened over https without proxy) */
+  .https-banner {
     display: none;
-    margin-bottom: 14px; padding: 12px;
-    background: #0f141d; border: 1px solid #2d384b; border-radius: 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 14px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fde68a;
+    font-size: 11.5px;
+    flex-shrink: 0;
   }
-  .tv-panel.open { display: block; }
-  .tv-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-  .tv-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 7px 10px; background: #182030; border-radius: 8px; font-size: 13px;
+
+  .https-banner.visible {
+    display: flex;
   }
-  .tv-item small { color: #8b98a9; display: block; font-size: 11px; }
-  .tv-del {
-    padding: 4px 8px; font-size: 12px; border-radius: 6px;
-    background: #3f1d24; border-color: #7f1d1d; color: #fca5a5;
+
+  .https-banner a {
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: #f59e0b;
+    color: #09090d;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 11px;
   }
-  .tv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .tv-form input {
-    width: 100%; padding: 8px 10px; border-radius: 8px;
-    border: 1px solid #354155; background: #151c29; color: #e6edf3; font-size: 13px;
+
+  /* Top Navigation Row: Back, Home, Options (*) */
+  .nav-row {
+    display: grid;
+    grid-template-columns: 1fr 1.18fr 1fr;
+    gap: 10px;
+    height: 48px;
+    flex-shrink: 0;
   }
-  .tv-form button { grid-column: span 2; padding: 9px; font-size: 13px; }
-  .pad {
+
+  .nav-row .key {
+    border-radius: 24px;
+  }
+
+  .key-home {
+    background: linear-gradient(180deg, #25283b 0%, #191c2a 100%);
+    border-color: rgba(255, 255, 255, 0.11);
+  }
+
+  /* Centerpiece D-Pad / Touchpad Section */
+  .center-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+  }
+
+  .pad-Header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 99px;
+    background: rgba(18, 20, 30, 0.9);
+    border: 1px solid var(--border-subtle);
+    gap: 2px;
+  }
+
+  .mode-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 13px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: color 0.18s ease, background 0.18s ease;
+  }
+
+  .mode-btn.active {
+    background: var(--surface-3);
+    color: var(--text-primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Circular Sculpted D-Pad */
+  .dpad-wrap {
+    position: relative;
+    width: min(64vw, 238px, 30.5dvh);
+    height: min(64vw, 238px, 30.5dvh);
+    min-width: 176px;
+    min-height: 176px;
+    perspective: 650px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dpad-wrap.hidden {
+    display: none;
+  }
+
+  .dpad-well {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    padding: 7px;
+    background: linear-gradient(180deg, #07080c 0%, #12141f 100%);
+    box-shadow:
+      inset 0 4px 12px rgba(0, 0, 0, 0.85),
+      0 1px 0 rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dpad-disc {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.06), transparent 58%),
+      linear-gradient(165deg, #24283b 0%, #151824 65%, #10121c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.65),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.12),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.55);
+    transition: transform 0.14s var(--spring), box-shadow 0.15s ease;
+    touch-action: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  /* Laser-etched 45deg quadrant grooves */
+  .dpad-disc::before,
+  .dpad-disc::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 8%;
+    width: 84%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06) 22%, transparent 38%, transparent 62%, rgba(255, 255, 255, 0.06) 78%, transparent);
+    pointer-events: none;
+  }
+  .dpad-disc::before { transform: rotate(45deg); }
+  .dpad-disc::after { transform: rotate(-45deg); }
+
+  /* 3D Physical Tilt States */
+  .dpad-disc[data-active="Up"] { transform: rotateX(11deg) scale(0.985); }
+  .dpad-disc[data-active="Down"] { transform: rotateX(-11deg) scale(0.985); }
+  .dpad-disc[data-active="Left"] { transform: rotateY(-11deg) scale(0.985); }
+  .dpad-disc[data-active="Right"] { transform: rotateY(11deg) scale(0.985); }
+
+  /* Quadrant Rim Illumination */
+  .dpad-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    pointer-events: none;
+  }
+  .dpad-glow-up {
+    background: radial-gradient(65% 45% at 50% 4%, rgba(167, 139, 250, 0.42), transparent 72%);
+  }
+  .dpad-glow-down {
+    background: radial-gradient(65% 45% at 50% 96%, rgba(167, 139, 250, 0.42), transparent 72%);
+  }
+  .dpad-glow-left {
+    background: radial-gradient(45% 65% at 4% 50%, rgba(167, 139, 250, 0.42), transparent 72%);
+  }
+  .dpad-glow-right {
+    background: radial-gradient(45% 65% at 96% 50%, rgba(167, 139, 250, 0.42), transparent 72%);
+  }
+
+  .dpad-disc[data-active="Up"] .dpad-glow-up,
+  .dpad-disc[data-active="Down"] .dpad-glow-down,
+  .dpad-disc[data-active="Left"] .dpad-glow-left,
+  .dpad-disc[data-active="Right"] .dpad-glow-right {
+    opacity: 1;
+  }
+
+  /* Directional Chevrons */
+  .dpad-dir {
+    position: absolute;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #c7cde0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    pointer-events: none;
+    transition: color 0.12s ease, transform 0.12s ease;
+  }
+
+  .dpad-dir svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .dpad-up { top: 7%; left: 50%; transform: translateX(-50%); }
+  .dpad-down { bottom: 7%; left: 50%; transform: translateX(-50%); }
+  .dpad-left { left: 7%; top: 50%; transform: translateY(-50%); }
+  .dpad-right { right: 7%; top: 50%; transform: translateY(-50%); }
+
+  .dpad-disc[data-active="Up"] .dpad-up,
+  .dpad-disc[data-active="Down"] .dpad-down,
+  .dpad-disc[data-active="Left"] .dpad-left,
+  .dpad-disc[data-active="Right"] .dpad-right {
+    color: #ffffff;
+    filter: drop-shadow(0 0 8px rgba(167, 139, 250, 0.9));
+  }
+
+  /* Center Amethyst OK Button */
+  .dpad-ok {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40%;
+    height: 40%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(216, 180, 254, 0.38);
+    background:
+      radial-gradient(circle at 38% 25%, rgba(255, 255, 255, 0.24), transparent 55%),
+      linear-gradient(155deg, #9333ea 0%, #6d28d9 60%, #4c1d95 100%);
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    box-shadow:
+      0 8px 20px rgba(0, 0, 0, 0.6),
+      0 0 24px rgba(124, 58, 237, 0.38),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: transform 0.14s var(--spring), box-shadow 0.14s ease, filter 0.14s ease;
+  }
+
+  .dpad-disc[data-active="Select"] .dpad-ok {
+    transform: translate(-50%, -50%) scale(0.91);
+    filter: brightness(1.14);
+    box-shadow:
+      0 3px 10px rgba(0, 0, 0, 0.6),
+      0 0 30px rgba(167, 139, 250, 0.72),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+  }
+
+  /* Glass Gesture Touchpad Mode */
+  .touchpad {
+    position: relative;
+    width: 100%;
+    height: min(234px, 30dvh);
+    min-height: 172px;
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.12), transparent 65%),
+      radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(180deg, #171a26 0%, #10121b 100%);
+    background-size: 100% 100%, 18px 18px, 100% 100%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.08),
+      inset 0 -8px 24px rgba(0, 0, 0, 0.45),
+      0 10px 28px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    touch-action: none;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .touchpad.active {
+    display: flex;
+  }
+
+  .touchpad-hint {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .touchpad-aura {
+    position: absolute;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(167, 139, 250, 0.42) 0%, rgba(139, 92, 246, 0.12) 48%, transparent 72%);
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .touchpad.touching .touchpad-aura {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* Playback Transport Capsule */
+  .transport-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.35fr 1fr;
+    gap: 8px;
+    height: 46px;
+    flex-shrink: 0;
+  }
+
+  .transport-bar .key {
+    border-radius: 22px;
+  }
+
+  .key-play {
+    background: linear-gradient(180deg, #272b40 0%, #1a1d2c 100%);
+    border-color: rgba(167, 139, 250, 0.22);
+  }
+
+  /* Lower Tactile Rocker Deck */
+  .rocker-deck {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    height: min(118px, 16.5dvh);
+    min-height: 98px;
+    flex-shrink: 0;
+  }
+
+  .rocker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 26px;
+    background: linear-gradient(180deg, #1d2030 0%, #131520 100%);
+    border: 1px solid var(--border-subtle);
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+  }
+
+  .rocker-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    background: #161925;
+    padding: 2px 7px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .rocker-half {
+    flex: 1;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    touch-action: none;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .rocker-half:first-of-type {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    padding-bottom: 5px;
+  }
+
+  .rocker-half:last-of-type {
+    padding-top: 5px;
+  }
+
+  .rocker-half svg {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+  }
+
+  .rocker-half.is-pressed,
+  .rocker-half:active {
+    background: rgba(139, 92, 246, 0.24);
+    color: #ffffff;
+  }
+
+  .center-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .center-stack .key {
+    flex: 1;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .center-stack .key svg {
+    width: 19px;
+    height: 19px;
+    color: var(--text-primary);
+  }
+
+  /* Native Frosted Bottom Dock */
+  .bottom-dock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 6px;
+    border-radius: 24px;
+    background: rgba(20, 22, 33, 0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    flex-shrink: 0;
+  }
+
+  .dock-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 18px;
+    padding: 7px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.14s var(--spring);
+  }
+
+  .dock-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .dock-btn:active,
+  .dock-btn.active {
+    background: rgba(139, 92, 246, 0.18);
+    color: #e9d5ff;
+    transform: scale(0.95);
+  }
+
+  /* Floating Dynamic Feedback Capsule */
+  .toast-pill {
+    position: fixed;
+    top: calc(var(--safe-top) + 64px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px) scale(0.94);
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(22, 24, 36, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 90;
+    transition: opacity 0.18s ease, transform 0.22s var(--spring);
+    white-space: nowrap;
+    max-width: 88vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast-pill.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  .toast-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    box-shadow: 0 0 8px var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* Native Slide-Up Bottom Sheets */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 4, 8, 0.66);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  .sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 440px;
+    max-height: 84dvh;
+    background: linear-gradient(180deg, #171a26 0%, #10121b 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 30px 30px 0 0;
+    box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.7);
+    padding: 0 18px calc(var(--safe-bottom) + 20px);
+    transform: translateY(104%);
+    transition: transform 0.36s var(--sheet-spring);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sheet.active {
+    display: flex;
+  }
+
+  .sheet-backdrop.open .sheet.active {
+    transform: translateY(0);
+  }
+
+  .sheet-handle-zone {
+    padding: 12px 0 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: grab;
+    touch-action: none;
+    flex-shrink: 0;
+  }
+
+  .sheet-handle {
+    width: 40px;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 2px 14px;
+    flex-shrink: 0;
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .sheet-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .sheet-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  /* Apps Grid inside Apps Sheet */
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .app-tile {
+    position: relative;
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 14px 8px 12px;
+    background: linear-gradient(160deg, var(--tile-bg, #1f2334), #131621 88%);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    font: inherit;
+    transition: transform 0.14s var(--spring), border-color 0.16s ease;
+  }
+
+  .app-tile:active {
+    transform: scale(0.94);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .app-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: var(--badge-bg, #2d324a);
+    color: var(--badge-fg, #ffffff);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .app-name {
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .app-del-mini {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fca5a5;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Inputs & Power Sheet */
+  .section-caption {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 14px 2px 8px;
+  }
+
+  .section-caption:first-child {
+    margin-top: 2px;
+  }
+
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .input-card {
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    background: var(--surface-2);
+    color: var(--text-primary);
+    padding: 14px 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.14s var(--spring), background 0.15s ease;
+  }
+
+  .input-card:active {
+    transform: scale(0.96);
+    background: var(--surface-3);
+  }
+
+  .input-card svg {
+    width: 20px;
+    height: 20px;
+    color: var(--accent-bright);
+    flex-shrink: 0;
+  }
+
+  .power-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-bottom: 12px;
   }
-  button {
-    padding: 13px 6px;
-    border: 1px solid #3a465a;
-    border-radius: 12px;
-    background: #1b222f;
-    color: #e6edf3;
+
+  .power-card {
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    border-radius: 15px;
+    padding: 12px 8px;
+    background: var(--surface-2);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .power-card.off {
+    background: var(--danger-bg);
+    border-color: rgba(248, 113, 113, 0.3);
+    color: #fecaca;
+  }
+
+  .power-card.on {
+    background: rgba(52, 211, 153, 0.12);
+    border-color: rgba(52, 211, 153, 0.28);
+    color: #a7f3d0;
+  }
+
+  /* Keyboard Sheet */
+  .kbd-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .kbd-input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .native-input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: #0c0e15;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 16px; /* >=16px prevents iOS Safari auto-zoom! */
+    outline: none;
+    transition: border-color 0.16s ease;
+  }
+
+  .native-input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-primary {
+    appearance: none;
+    border: 0;
+    border-radius: 14px;
+    padding: 0 18px;
+    min-height: 44px;
+    background: linear-gradient(155deg, #8b5cf6, #6d28d9);
+    color: #ffffff;
+    font: inherit;
     font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(109, 40, 217, 0.4);
+    transition: transform 0.14s var(--spring);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.95);
+  }
+
+  .kbd-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .btn-secondary {
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    border-radius: 13px;
+    padding: 11px 10px;
+    background: var(--surface-2);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background .1s, transform .06s;
-    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
-  button:hover { background: #283346; }
-  button:active { transform: scale(.95); background: #3c4a63; }
-  button.ok { background: #2563eb; border-color: #3b82f6; }
-  button.ok:hover { background: #1d4ed8; }
-  button.power { background: #7f1d1d; border-color: #b91c1c; }
-  button.power:hover { background: #991b1b; }
-  .empty { visibility: hidden; }
-  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .row.two { grid-template-columns: repeat(2, 1fr); }
-  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #7d8da3; margin: 14px 0 6px; }
-  .apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .apps button { font-size: 13px; font-weight: 500; }
-  #log {
-    margin-top: 14px; padding: 8px 10px; min-height: 38px;
-    background: #0d1119; border: 1px solid #283244; border-radius: 8px;
-    font-family: ui-monospace, monospace; font-size: 11px; color: #8b98a9;
-    overflow-wrap: anywhere;
+
+  .btn-secondary:active {
+    background: var(--surface-3);
+  }
+
+  .kbd-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 2px 0;
+  }
+
+  /* TVs Switcher & Manager Sheet */
+  .tv-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tv-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .tv-card.selected {
+    background: rgba(139, 92, 246, 0.15);
+    border-color: rgba(167, 139, 250, 0.5);
+  }
+
+  .tv-card-select {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .tv-radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .tv-card.selected .tv-radio {
+    border-color: var(--accent-bright);
+    background: var(--accent);
+  }
+
+  .tv-card.selected .tv-radio::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+
+  .tv-meta {
+    min-width: 0;
+  }
+
+  .tv-meta strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tv-meta small {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .tv-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mini-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .mini-icon-btn.danger {
+    color: #fca5a5;
+  }
+
+  .mini-icon-btn.confirm-del {
+    width: auto;
+    padding: 0 10px;
+    background: #991b1b;
+    border-color: #ef4444;
+    color: #ffffff;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .form-grid .full {
+    grid-column: span 2;
+  }
+
+  .prefs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .switch-pill {
+    width: 40px;
+    height: 24px;
+    border-radius: 99px;
+    background: #272b3d;
+    position: relative;
+    transition: background 0.18s ease;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .switch-pill::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.18s var(--spring);
+  }
+
+  .switch-pill.on {
+    background: var(--accent);
+  }
+
+  .switch-pill.on::after {
+    transform: translateX(16px);
+  }
+
+  /* Compact phones adjustment (e.g. iPhone SE 667px or browser bars visible) */
+  @media (max-height: 690px) {
+    .app-shell { gap: 5px; padding-top: calc(var(--safe-top) + 6px); padding-bottom: calc(var(--safe-bottom) + 6px); }
+    .top-bar { height: 42px; }
+    .tv-pill, .power-btn { height: 40px; }
+    .power-btn { width: 40px; }
+    .nav-row, .transport-bar { height: 42px; }
+    .rocker-deck { min-height: 88px; height: 92px; }
+    .dock-btn { padding: 5px 4px; }
   }
 </style>
 </head>
 <body>
-<div class="remote">
-  <header>
-    <h1>Roku Remote</h1>
-    <div class="status" id="status">Ready</div>
+
+<main class="app-shell" id="app-shell">
+  <!-- Top App Bar -->
+  <header class="top-bar">
+    <button type="button" class="tv-pill" id="tv-pill" aria-label="Switch or manage Roku TVs">
+      <span class="status-led" id="status-led"></span>
+      <span class="tv-pill-text">
+        <span class="tv-pill-name" id="active-tv-name">Roku Remote</span>
+        <span class="tv-pill-sub" id="active-tv-sub">Tap to add a TV</span>
+      </span>
+      <svg class="tv-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+
+    <button type="button" class="key power-btn" id="power-btn" data-key="Power" data-label="Power" aria-label="TV Power (hold for Power On/Off options)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v9"/><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+      </svg>
+    </button>
   </header>
-  <div class="device-bar">
-    <select id="device" aria-label="Select Roku TV"></select>
-    <button type="button" id="manage-btn" class="icon-btn" title="Manage TVs" aria-label="Manage TVs">⚙</button>
+
+  <!-- Shown only if user accidentally opens https:// without a local proxy -->
+  <div class="https-banner" id="https-banner">
+    <span>HTTPS blocks local TVs on Wi-Fi</span>
+    <a id="http-switch-link" href="#">Open HTTP</a>
   </div>
-  <div class="tv-panel" id="tv-panel">
-    <div class="tv-list" id="tv-list"></div>
-    <form class="tv-form" id="tv-form">
-      <input id="tv-name" type="text" placeholder="TV name (e.g. Living Room)" required>
-      <input id="tv-ip" type="text" inputmode="decimal" placeholder="IP (e.g. 192.168.1.14)" required>
-      <button type="submit" class="ok">Add TV</button>
-    </form>
-  </div>
-  <div class="pad">
-    <div class="empty"></div><button data-key="Up">▲</button><div class="empty"></div>
-    <button data-key="Left">◀</button><button data-key="Select" class="ok">OK</button><button data-key="Right">▶</button>
-    <div class="empty"></div><button data-key="Down">▼</button><div class="empty"></div>
-  </div>
-  <div class="row">
-    <button data-key="Back">Back</button><button data-key="Home">Home</button><button data-key="Info">Info</button>
-  </div>
-  <div class="label">Playback</div>
-  <div class="row">
-    <button data-key="Rev">⏪</button><button data-key="Play">▶/❚❚</button><button data-key="Fwd">⏩</button>
-  </div>
-  <div class="label">Volume &amp; Power</div>
-  <div class="row">
-    <button data-key="VolumeDown">Vol −</button><button data-key="VolumeUp">Vol +</button><button data-key="VolumeMute">Mute</button>
-    <button data-key="PowerOff" class="power">Power Off</button><button data-key="ChannelUp">Ch +</button><button data-key="ChannelDown">Ch −</button>
-  </div>
-  <div class="label">Inputs</div>
-  <div class="row">
-    <button data-key="InputTuner">Tuner</button><button data-key="InputHDMI1">HDMI 1</button><button data-key="InputHDMI2">HDMI 2</button>
-  </div>
-  <div class="row two">
-    <button data-key="InputHDMI3">HDMI 3</button><button data-key="InputHDMI4">HDMI 4</button>
-  </div>
-  <div class="label">Apps</div>
-  <div class="apps">
-    <button data-launch="12">Netflix</button>
-    <button data-launch="837">YouTube</button>
-    <button data-launch="31012">Hulu</button>
-    <button data-launch="13">Amazon Video</button>
-  </div>
-  <div id="log">Ready.</div>
+
+  <!-- Classic Roku Navigation Row: Back | Home | Options (*) -->
+  <section class="nav-row" aria-label="Navigation">
+    <button type="button" class="key" data-key="Back" data-label="Back" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m11 17-5-5 5-5"/><path d="M6 12h11a3 3 0 0 1 0 6h-1"/>
+      </svg>
+    </button>
+    <button type="button" class="key key-home" data-key="Home" data-label="Home" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+      </svg>
+    </button>
+    <button type="button" class="key" data-key="Info" data-label="Options" aria-label="Options / Info">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+        <path d="M12 4v16M5.07 8l13.86 8M18.93 8 5.07 16"/>
+      </svg>
+    </button>
+  </section>
+
+  <!-- Centerpiece: Sculpted Circular D-Pad OR Swipe Glass Touchpad -->
+  <section class="center-stage" aria-label="Directional Pad">
+    <div class="pad-Header">
+      <div class="mode-switch" role="tablist" aria-label="Control mode">
+        <button type="button" class="mode-btn active" id="mode-dpad" role="tab" aria-selected="true">D-Pad</button>
+        <button type="button" class="mode-btn" id="mode-swipe" role="tab" aria-selected="false">Swipe</button>
+      </div>
+    </div>
+
+    <!-- Circular Hardware D-Pad -->
+    <div class="dpad-wrap" id="dpad-wrap">
+      <div class="dpad-well">
+        <div class="dpad-disc" id="dpad-disc" role="group" aria-label="Directional Pad">
+          <div class="dpad-glow dpad-glow-up"></div>
+          <div class="dpad-glow dpad-glow-down"></div>
+          <div class="dpad-glow dpad-glow-left"></div>
+          <div class="dpad-glow dpad-glow-right"></div>
+
+          <span class="dpad-dir dpad-up" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+          </span>
+          <span class="dpad-dir dpad-right" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </span>
+          <span class="dpad-dir dpad-down" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+          <span class="dpad-dir dpad-left" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </span>
+
+          <div class="dpad-ok" aria-hidden="true">OK</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-Step Gesture Touchpad -->
+    <div class="touchpad" id="touchpad" aria-label="Swipe to navigate, tap to select">
+      <div class="touchpad-aura" id="touchpad-aura"></div>
+      <div class="touchpad-hint">Swipe to move · Tap for OK</div>
+    </div>
+  </section>
+
+  <!-- Media Playback Row: Replay | Rewind | Play/Pause | Fast Forward -->
+  <section class="transport-bar" aria-label="Playback">
+    <button type="button" class="key" data-key="InstantReplay" data-label="Replay" aria-label="Instant Replay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+      </svg>
+    </button>
+    <button type="button" class="key" data-key="Rev" data-repeat="true" data-label="Rewind" aria-label="Rewind">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M11.5 7.2a.8.8 0 0 0-1.28-.64l-6.4 4.8a.8.8 0 0 0 0 1.28l6.4 4.8a.8.8 0 0 0 1.28-.64V7.2Zm8.5 0a.8.8 0 0 0-1.28-.64l-6.4 4.8a.8.8 0 0 0 0 1.28l6.4 4.8A.8.8 0 0 0 20 16.8V7.2Z"/>
+      </svg>
+    </button>
+    <button type="button" class="key key-play" data-key="Play" data-label="Play / Pause" aria-label="Play or Pause">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M5.5 6.8a.8.8 0 0 1 1.22-.68l8.1 5.2a.8.8 0 0 1 0 1.36l-8.1 5.2a.8.8 0 0 1-1.22-.68V6.8ZM17 6.5a1 1 0 0 1 2 0v11a1 1 0 1 1-2 0v-11Z"/>
+      </svg>
+    </button>
+    <button type="button" class="key" data-key="Fwd" data-repeat="true" data-label="Fast Forward" aria-label="Fast Forward">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M4 7.2a.8.8 0 0 1 1.28-.64l6.4 4.8a.8.8 0 0 1 0 1.28l-6.4 4.8A.8.8 0 0 1 4 16.8V7.2Zm8.5 0a.8.8 0 0 1 1.28-.64l6.4 4.8a.8.8 0 0 1 0 1.28l-6.4 4.8a.8.8 0 0 1-1.28-.64V7.2Z"/>
+      </svg>
+    </button>
+  </section>
+
+  <!-- Tactile Twin Vertical Rockers: Volume | Mute + Search | Channel -->
+  <section class="rocker-deck" aria-label="Volume and Channels">
+    <div class="rocker" aria-label="Volume Rocker">
+      <span class="rocker-label">VOL</span>
+      <button type="button" class="rocker-half" data-key="VolumeUp" data-repeat="true" data-label="Volume +" aria-label="Volume Up">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>
+      </button>
+      <button type="button" class="rocker-half" data-key="VolumeDown" data-repeat="true" data-label="Volume −" aria-label="Volume Down">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>
+      </button>
+    </div>
+
+    <div class="center-stack">
+      <button type="button" class="key" data-key="VolumeMute" data-label="Mute" aria-label="Mute">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/>
+        </svg>
+      </button>
+      <button type="button" class="key" data-key="Search" data-label="Search" aria-label="Roku Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="rocker" aria-label="Channel Rocker">
+      <span class="rocker-label">CH</span>
+      <button type="button" class="rocker-half" data-key="ChannelUp" data-repeat="true" data-label="Channel +" aria-label="Channel Up">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+      </button>
+      <button type="button" class="rocker-half" data-key="ChannelDown" data-repeat="true" data-label="Channel −" aria-label="Channel Down">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Native Frosted Dock -->
+  <nav class="bottom-dock" aria-label="Features">
+    <button type="button" class="dock-btn" data-open-sheet="apps">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/>
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>
+      </svg>
+      <span>Apps</span>
+    </button>
+    <button type="button" class="dock-btn" data-open-sheet="inputs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M7 15h10M9 11h6"/>
+      </svg>
+      <span>Inputs</span>
+    </button>
+    <button type="button" class="dock-btn" data-open-sheet="keyboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+        <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/>
+      </svg>
+      <span>Keyboard</span>
+    </button>
+    <button type="button" class="dock-btn" data-open-sheet="tvs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/>
+      </svg>
+      <span>TVs</span>
+    </button>
+  </nav>
+</main>
+
+<!-- Floating Dynamic Feedback Capsule -->
+<div class="toast-pill" id="toast-pill" role="status" aria-live="polite">
+  <span class="toast-dot"></span>
+  <span id="toast-text">Ready</span>
 </div>
+
+<!-- Native Bottom Sheets Backdrop -->
+<div class="sheet-backdrop" id="sheet-backdrop">
+  <!-- 1. Streaming Apps Sheet -->
+  <section class="sheet" id="sheet-apps" role="dialog" aria-modal="true" aria-labelledby="title-apps">
+    <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="title-apps">Channels &amp; Apps</h2>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="apps-grid" id="apps-grid"></div>
+
+      <div class="section-caption" style="margin-top:18px;">Add Custom Channel</div>
+      <form class="form-grid" id="custom-app-form">
+        <input class="native-input" id="custom-app-name" type="text" placeholder="App name" required>
+        <input class="native-input" id="custom-app-id" type="text" inputmode="numeric" placeholder="Channel ID" required>
+        <button type="submit" class="btn-primary full">Save Shortcut</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. TV Inputs & Explicit Power Sheet -->
+  <section class="sheet" id="sheet-inputs" role="dialog" aria-modal="true" aria-labelledby="title-inputs">
+    <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="title-inputs">Inputs &amp; Power</h2>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="section-caption">TV Sources</div>
+      <div class="inputs-grid">
+        <button type="button" class="input-card" data-sheet-key="InputTuner" data-label="Live TV / Tuner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m8 3 4 4 4-4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/></svg>
+          <span>Live TV</span>
+        </button>
+        <button type="button" class="input-card" data-sheet-key="InputHDMI1" data-label="HDMI 1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h10"/></svg>
+          <span>HDMI 1</span>
+        </button>
+        <button type="button" class="input-card" data-sheet-key="InputHDMI2" data-label="HDMI 2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h10"/></svg>
+          <span>HDMI 2</span>
+        </button>
+        <button type="button" class="input-card" data-sheet-key="InputHDMI3" data-label="HDMI 3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h10"/></svg>
+          <span>HDMI 3</span>
+        </button>
+        <button type="button" class="input-card" data-sheet-key="InputHDMI4" data-label="HDMI 4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h10"/></svg>
+          <span>HDMI 4</span>
+        </button>
+        <button type="button" class="input-card" data-sheet-key="InputAV1" data-label="AV Input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>
+          <span>AV Input</span>
+        </button>
+      </div>
+
+      <div class="section-caption">Explicit Power</div>
+      <div class="power-grid">
+        <button type="button" class="power-card on" data-sheet-key="PowerOn" data-label="Power On">Power On</button>
+        <button type="button" class="power-card" data-sheet-key="Power" data-label="Power Toggle">Toggle</button>
+        <button type="button" class="power-card off" data-sheet-key="PowerOff" data-label="Power Off">Power Off</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Live TV Keyboard Sheet -->
+  <section class="sheet" id="sheet-keyboard" role="dialog" aria-modal="true" aria-labelledby="title-keyboard">
+    <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="title-keyboard">TV Keyboard</h2>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="kbd-box">
+        <form class="kbd-input-row" id="kbd-form">
+          <input class="native-input" id="kbd-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Type directly to your TV…">
+          <button type="submit" class="btn-primary">Enter</button>
+        </form>
+        <div class="kbd-actions">
+          <button type="button" class="btn-secondary" id="kbd-backspace">⌫ Delete</button>
+          <button type="button" class="btn-secondary" id="kbd-space">␣ Space</button>
+          <button type="button" class="btn-secondary" id="kbd-clear">Clear Box</button>
+        </div>
+        <div class="kbd-hint">
+          <span>Characters stream live as you type or paste.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. TVs Switcher & Manager Sheet -->
+  <section class="sheet" id="sheet-tvs" role="dialog" aria-modal="true" aria-labelledby="title-tvs">
+    <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="title-tvs">My Roku TVs</h2>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="tv-cards" id="tv-cards"></div>
+
+      <div id="tv-manage-section">
+        <div class="section-caption" id="tv-form-caption" style="margin-top:16px;">Add Roku TV</div>
+        <form class="form-grid" id="tv-form">
+          <input class="native-input" id="tv-name" type="text" placeholder="TV name" required>
+          <input class="native-input" id="tv-ip" type="text" inputmode="decimal" placeholder="192.168.1.x" required>
+          <button type="submit" class="btn-primary full" id="tv-submit-btn">Save TV</button>
+        </form>
+      </div>
+
+      <div class="prefs-row">
+        <label class="toggle-row" for="sound-toggle">
+          <button type="button" class="switch-pill" id="sound-toggle" role="switch" aria-checked="false"></button>
+          <span>Click sound</span>
+        </label>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-secondary" id="refresh-app-btn" style="padding:8px 11px;font-size:12px;" title="Check for app update (keeps saved TVs)">
+            ↻ Update
+          </button>
+          <button type="button" class="btn-secondary" id="share-tvs-btn" style="padding:8px 11px;font-size:12px;">
+            Backup
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
 <script>
-const STORAGE_TVS = 'roku_tvs_v1';
-const STORAGE_SELECTED = 'roku_device';
+(() => {
+  'use strict';
 
-const deviceSelect = document.getElementById('device');
-const statusEl = document.getElementById('status');
-const logEl = document.getElementById('log');
-const manageBtn = document.getElementById('manage-btn');
-const tvPanel = document.getElementById('tv-panel');
-const tvListEl = document.getElementById('tv-list');
-const tvForm = document.getElementById('tv-form');
-const tvNameInput = document.getElementById('tv-name');
-const tvIpInput = document.getElementById('tv-ip');
+  // CRITICAL: Preserve exact existing localStorage keys and schemas!
+  // STORAGE_TVS ('roku_tvs_v1') -> JSON object { "192.168.1.14": "Living Room" }
+  // STORAGE_SELECTED ('roku_device') -> plain IP string "192.168.1.14"
+  const STORAGE_TVS = 'roku_tvs_v1';
+  const STORAGE_SELECTED = 'roku_device';
+  const STORAGE_PREFS = 'roku_ui_prefs_v1';
 
-let useProxy = false;
-let devices = {};
+  const DEFAULT_APPS = [
+    { id: '12', name: 'Netflix', badge: 'N', bg: '#2e0b10', badgeBg: '#e50914', badgeFg: '#fff' },
+    { id: '837', name: 'YouTube', badge: '▶', bg: '#2d0c0e', badgeBg: '#ff0033', badgeFg: '#fff' },
+    { id: '13', name: 'Prime Video', badge: 'prime', bg: '#0c2030', badgeBg: '#00a8e1', badgeFg: '#fff' },
+    { id: '291097', name: 'Disney+', badge: 'D+', bg: '#0b1636', badgeBg: '#113ccf', badgeFg: '#fff' },
+    { id: '2285', name: 'Hulu', badge: 'hulu', bg: '#0b261c', badgeBg: '#1ce783', badgeFg: '#05150e' },
+    { id: '61322', name: 'Max', badge: 'max', bg: '#0b1238', badgeBg: '#002be7', badgeFg: '#fff' },
+    { id: '551012', name: 'Apple TV', badge: 'tv+', bg: '#1c1e26', badgeBg: '#e5e7eb', badgeFg: '#090a0f' },
+    { id: '22297', name: 'Spotify', badge: '♫', bg: '#0b2415', badgeBg: '#1db954', badgeFg: '#041209' },
+    { id: '13535', name: 'Plex', badge: 'plex', bg: '#291f0a', badgeBg: '#e5a00d', badgeFg: '#140e00' },
+    { id: '593099', name: 'Peacock', badge: 'P', bg: '#171929', badgeBg: '#facc15', badgeFg: '#0b0c12' },
+    { id: '151908', name: 'Roku Ch', badge: 'ROKU', bg: '#1f1033', badgeBg: '#7c3aed', badgeFg: '#fff' },
+    { id: '41468', name: 'Tubi', badge: 'tubi', bg: '#22102e', badgeBg: '#a855f7', badgeFg: '#fff' }
+  ];
 
-function log(msg) { logEl.textContent = msg; }
+  // DOM References
+  const tvPill = document.getElementById('tv-pill');
+  const statusLed = document.getElementById('status-led');
+  const activeTvNameEl = document.getElementById('active-tv-name');
+  const activeTvSubEl = document.getElementById('active-tv-sub');
+  const httpsBanner = document.getElementById('https-banner');
+  const httpSwitchLink = document.getElementById('http-switch-link');
+  const powerBtn = document.getElementById('power-btn');
 
-function loadStoredDevices() {
-  try {
-    const raw = localStorage.getItem(STORAGE_TVS);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
+  const modeDpadBtn = document.getElementById('mode-dpad');
+  const modeSwipeBtn = document.getElementById('mode-swipe');
+  const dpadWrap = document.getElementById('dpad-wrap');
+  const dpadDisc = document.getElementById('dpad-disc');
+  const touchpad = document.getElementById('touchpad');
+  const touchpadAura = document.getElementById('touchpad-aura');
+
+  const toastPill = document.getElementById('toast-pill');
+  const toastText = document.getElementById('toast-text');
+
+  const sheetBackdrop = document.getElementById('sheet-backdrop');
+  const sheets = {
+    apps: document.getElementById('sheet-apps'),
+    inputs: document.getElementById('sheet-inputs'),
+    keyboard: document.getElementById('sheet-keyboard'),
+    tvs: document.getElementById('sheet-tvs')
+  };
+
+  const appsGrid = document.getElementById('apps-grid');
+  const customAppForm = document.getElementById('custom-app-form');
+  const customAppName = document.getElementById('custom-app-name');
+  const customAppId = document.getElementById('custom-app-id');
+
+  const kbdForm = document.getElementById('kbd-form');
+  const kbdInput = document.getElementById('kbd-input');
+  const kbdBackspace = document.getElementById('kbd-backspace');
+  const kbdSpace = document.getElementById('kbd-space');
+  const kbdClear = document.getElementById('kbd-clear');
+
+  const tvCardsEl = document.getElementById('tv-cards');
+  const tvManageSection = document.getElementById('tv-manage-section');
+  const tvFormCaption = document.getElementById('tv-form-caption');
+  const tvForm = document.getElementById('tv-form');
+  const tvNameInput = document.getElementById('tv-name');
+  const tvIpInput = document.getElementById('tv-ip');
+  const tvSubmitBtn = document.getElementById('tv-submit-btn');
+  const soundToggle = document.getElementById('sound-toggle');
+  const refreshAppBtn = document.getElementById('refresh-app-btn');
+  const shareTvsBtn = document.getElementById('share-tvs-btn');
+  const APP_BUILD = document.querySelector('meta[name="app-build"]')?.content || '';
+  let lastUpdateCheck = 0;
+
+  // State
+  let useProxy = false;
+  let proxyTls = null;
+  let devices = {};
+  let selectedIp = '';
+  let editingOldIp = null;
+  let activeSheetName = null;
+  let toastTimer = null;
+  let ledTimer = null;
+  let prefs = loadPrefs();
+  let audioCtx = null;
+
+  // Prevent browser long-press context menu on remote controls
+  document.addEventListener('contextmenu', e => {
+    if (!e.target.closest('input, textarea')) e.preventDefault();
+  });
+
+  function loadStoredDevices() {
+    try {
+      const raw = localStorage.getItem(STORAGE_TVS);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch {
+      return {};
+    }
   }
-}
 
-function saveStoredDevices(map) {
-  localStorage.setItem(STORAGE_TVS, JSON.stringify(map));
-}
-
-function importFromHash() {
-  if (!location.hash.startsWith('#add=')) return false;
-  const spec = decodeURIComponent(location.hash.slice(5));
-  const map = loadStoredDevices();
-  let added = 0;
-  for (const entry of spec.split(',')) {
-    const idx = entry.lastIndexOf(':');
-    if (idx < 1) continue;
-    const name = entry.slice(0, idx).trim();
-    const ip = entry.slice(idx + 1).trim();
-    if (name && ip) { map[ip] = name; added++; }
-  }
-  if (added > 0) {
-    saveStoredDevices(map);
-    history.replaceState(null, '', location.pathname + location.search);
-    log(`Saved ${added} TV(s) on this device.`);
-    return true;
-  }
-  return false;
-}
-
-function renderDevices(tls) {
-  const saved = localStorage.getItem(STORAGE_SELECTED);
-  const entries = Object.entries(devices);
-  deviceSelect.innerHTML = '';
-  tvListEl.innerHTML = '';
-
-  if (entries.length === 0) {
-    const opt = document.createElement('option');
-    opt.value = '';
-    opt.textContent = 'No TVs added yet — tap ⚙';
-    deviceSelect.appendChild(opt);
-    tvPanel.classList.add('open');
-    return;
+  function saveStoredDevices(map) {
+    localStorage.setItem(STORAGE_TVS, JSON.stringify(map));
   }
 
-  for (const [ip, name] of entries) {
-    const opt = document.createElement('option');
-    opt.value = ip;
-    opt.textContent = `${name} (${ip})${tls && tls[ip] ? ' [TLS]' : ''}`;
-    deviceSelect.appendChild(opt);
+  function loadPrefs() {
+    const fallback = { padMode: 'dpad', sound: false, customApps: [] };
+    try {
+      const raw = localStorage.getItem(STORAGE_PREFS);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return {
+        padMode: parsed.padMode === 'swipe' ? 'swipe' : 'dpad',
+        sound: Boolean(parsed.sound),
+        customApps: Array.isArray(parsed.customApps) ? parsed.customApps : []
+      };
+    } catch {
+      return fallback;
+    }
+  }
 
+  function savePrefs() {
+    try {
+      localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
+    } catch {}
+  }
+
+  function sanitizeIp(raw) {
+    return raw.trim()
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/.*$/, '')
+      .replace(/:8060$/, '')
+      .trim();
+  }
+
+  function importFromHash() {
+    if (!location.hash.startsWith('#add=')) return false;
+    const spec = decodeURIComponent(location.hash.slice(5));
+    const map = loadStoredDevices();
+    let lastIp = '';
+    let added = 0;
+    for (const entry of spec.split(',')) {
+      const idx = entry.lastIndexOf(':');
+      if (idx < 1) continue;
+      const name = entry.slice(0, idx).trim();
+      const ip = sanitizeIp(entry.slice(idx + 1));
+      if (name && ip) {
+        map[ip] = name;
+        lastIp = ip;
+        added++;
+      }
+    }
+    if (added > 0) {
+      saveStoredDevices(map);
+      if (!localStorage.getItem(STORAGE_SELECTED) && lastIp) {
+        localStorage.setItem(STORAGE_SELECTED, lastIp);
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+      showToast(`Imported ${added} TV${added > 1 ? 's' : ''}`);
+      return true;
+    }
+    return false;
+  }
+
+  // Tactile Haptics + Optional Synthesized Hardware Click
+  function feedback(strength = 'tap') {
+    if (navigator.vibrate) {
+      try {
+        navigator.vibrate(strength === 'heavy' ? 18 : strength === 'tick' ? 6 : 11);
+      } catch {}
+    }
+    if (prefs.sound) playMicroClick(strength);
+  }
+
+  function playMicroClick(strength) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      const startFreq = strength === 'heavy' ? 210 : strength === 'tick' ? 320 : 260;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.018);
+      gain.gain.setValueAtTime(strength === 'tick' ? 0.05 : 0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.02);
+    } catch {}
+  }
+
+  function pulseLed() {
+    statusLed.classList.add('tx');
+    clearTimeout(ledTimer);
+    ledTimer = setTimeout(() => statusLed.classList.remove('tx'), 150);
+  }
+
+  function showToast(msg, duration = 1250) {
+    toastText.textContent = msg;
+    toastPill.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastPill.classList.remove('visible'), duration);
+  }
+
+  function buildExportHash() {
+    const entries = Object.entries(devices);
+    if (!entries.length) return '';
+    return '#add=' + encodeURIComponent(entries.map(([ip, name]) => `${name}:${ip}`).join(','));
+  }
+
+  function updateHttpsBanner() {
+    if (!useProxy && location.protocol === 'https:') {
+      httpsBanner.classList.add('visible');
+      httpSwitchLink.href = 'http://' + location.host + location.pathname + location.search + buildExportHash();
+      statusLed.classList.add('warn');
+    } else {
+      httpsBanner.classList.remove('visible');
+      statusLed.classList.toggle('warn', !selectedIp);
+    }
+  }
+
+  function syncSelectedDevice() {
+    const entries = Object.entries(devices);
+    const saved = localStorage.getItem(STORAGE_SELECTED);
+    if (saved && devices[saved]) {
+      selectedIp = saved;
+    } else if (entries.length > 0) {
+      selectedIp = entries[0][0];
+      if (!saved) localStorage.setItem(STORAGE_SELECTED, selectedIp);
+    } else {
+      selectedIp = '';
+    }
+  }
+
+  function renderHeader() {
+    const entries = Object.entries(devices);
+    if (!selectedIp || !devices[selectedIp]) {
+      activeTvNameEl.textContent = 'Add Roku TV';
+      activeTvSubEl.textContent = 'Tap to set up your TV IP';
+      updateHttpsBanner();
+      return;
+    }
+    const name = devices[selectedIp];
+    const countBadge = entries.length > 1 ? ` · ${entries.findIndex(([ip]) => ip === selectedIp) + 1}/${entries.length}` : '';
+    activeTvNameEl.textContent = name;
     if (!useProxy) {
-      const row = document.createElement('div');
-      row.className = 'tv-item';
-      const info = document.createElement('span');
+      activeTvSubEl.textContent = `${selectedIp}${countBadge}`;
+    }
+    updateHttpsBanner();
+  }
+
+  function renderTvSheet() {
+    const entries = Object.entries(devices);
+    tvCardsEl.innerHTML = '';
+    tvManageSection.style.display = useProxy ? 'none' : 'block';
+
+    if (entries.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:14px;border-radius:14px;background:rgba(255,255,255,0.03);color:var(--text-secondary);font-size:13px;text-align:center;';
+      empty.textContent = 'No Roku TVs saved yet. Add your TV’s local Wi-Fi IP below.';
+      tvCardsEl.appendChild(empty);
+      return;
+    }
+
+    for (const [ip, name] of entries) {
+      const card = document.createElement('div');
+      card.className = 'tv-card' + (ip === selectedIp ? ' selected' : '');
+
+      const selBtn = document.createElement('button');
+      selBtn.type = 'button';
+      selBtn.className = 'tv-card-select';
+
+      const radio = document.createElement('span');
+      radio.className = 'tv-radio';
+
+      const meta = document.createElement('span');
+      meta.className = 'tv-meta';
       const strong = document.createElement('strong');
       strong.textContent = name;
       const small = document.createElement('small');
-      small.textContent = ip;
-      info.append(strong, small);
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'tv-del';
-      del.textContent = 'Remove';
-      del.addEventListener('click', () => {
-        delete devices[ip];
-        saveStoredDevices(devices);
-        renderDevices(null);
+      small.textContent = ip + (proxyTls && proxyTls[ip] ? ' · TLS' : '');
+      meta.append(strong, small);
+
+      selBtn.append(radio, meta);
+      selBtn.addEventListener('click', () => {
+        feedback('tap');
+        selectedIp = ip;
+        localStorage.setItem(STORAGE_SELECTED, ip);
+        renderHeader();
+        renderTvSheet();
+        showToast(`Connected to ${name}`);
+        if (useProxy) checkStatus();
+        setTimeout(closeSheet, 180);
       });
-      row.append(info, del);
-      tvListEl.appendChild(row);
+
+      card.appendChild(selBtn);
+
+      if (!useProxy) {
+        const actions = document.createElement('div');
+        actions.className = 'tv-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'mini-icon-btn';
+        editBtn.title = 'Edit TV';
+        editBtn.setAttribute('aria-label', `Edit ${name}`);
+        editBtn.textContent = '✎';
+        editBtn.addEventListener('click', () => {
+          editingOldIp = ip;
+          tvNameInput.value = name;
+          tvIpInput.value = ip;
+          tvFormCaption.textContent = `Edit "${name}"`;
+          tvSubmitBtn.textContent = 'Update TV';
+          tvNameInput.focus();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-icon-btn danger';
+        delBtn.title = 'Remove TV';
+        delBtn.setAttribute('aria-label', `Remove ${name}`);
+        delBtn.textContent = '✕';
+        let armed = false;
+        delBtn.addEventListener('click', () => {
+          if (!armed) {
+            armed = true;
+            delBtn.classList.add('confirm-del');
+            delBtn.textContent = 'Delete?';
+            setTimeout(() => {
+              if (delBtn.isConnected) {
+                armed = false;
+                delBtn.classList.remove('confirm-del');
+                delBtn.textContent = '✕';
+              }
+            }, 2600);
+            return;
+          }
+          feedback('heavy');
+          delete devices[ip];
+          saveStoredDevices(devices);
+          if (selectedIp === ip) {
+            const nextIp = Object.keys(devices)[0] || '';
+            selectedIp = nextIp;
+            if (nextIp) localStorage.setItem(STORAGE_SELECTED, nextIp);
+          }
+          resetTvForm();
+          renderHeader();
+          renderTvSheet();
+          showToast(`Removed ${name}`);
+        });
+
+        actions.append(editBtn, delBtn);
+        card.appendChild(actions);
+      }
+
+      tvCardsEl.appendChild(card);
     }
   }
-  if (saved && devices[saved]) deviceSelect.value = saved;
-}
 
-async function init() {
-  importFromHash();
-  statusEl.textContent = 'Connecting…';
-  try {
-    const res = await fetch('api/devices');
-    const ctype = res.headers.get('content-type') || '';
-    if (!res.ok || !ctype.includes('application/json')) throw new Error('static');
-    const data = await res.json();
-    useProxy = true;
-    manageBtn.style.display = 'none';
-    devices = data.devices || {};
-    renderDevices(data.tls);
-    await checkStatus();
-    setInterval(checkStatus, 15000);
-  } catch {
-    useProxy = false;
-    devices = loadStoredDevices();
-    renderDevices(null);
-    statusEl.textContent = location.protocol === 'https:'
-      ? 'Open over http:// to reach local TVs'
-      : 'Direct LAN mode · Ready';
+  function resetTvForm() {
+    editingOldIp = null;
+    tvNameInput.value = '';
+    tvIpInput.value = '';
+    tvFormCaption.textContent = 'Add Roku TV';
+    tvSubmitBtn.textContent = 'Save TV';
   }
-}
 
-async function ecp(path) {
-  const ip = deviceSelect.value;
-  if (!ip) {
-    tvPanel.classList.add('open');
-    log('Add a TV IP first using ⚙.');
-    return null;
-  }
-  if (useProxy) {
-    const url = `api/ecp?ip=${encodeURIComponent(ip)}&path=${encodeURIComponent(path)}`;
+  tvForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = tvNameInput.value.trim();
+    const ip = sanitizeIp(tvIpInput.value);
+    if (!name || !ip) return;
+
+    if (editingOldIp && editingOldIp !== ip) {
+      delete devices[editingOldIp];
+    }
+    devices[ip] = name;
+    saveStoredDevices(devices);
+    selectedIp = ip;
+    localStorage.setItem(STORAGE_SELECTED, ip);
+    feedback('heavy');
+    resetTvForm();
+    renderHeader();
+    renderTvSheet();
+    showToast(`Saved ${name}`);
+    setTimeout(closeSheet, 220);
+  });
+
+  // Quick horizontal swipe on top TV Pill to cycle saved TVs
+  let pillStartX = 0;
+  let pillSwiped = false;
+  tvPill.addEventListener('pointerdown', e => {
+    pillStartX = e.clientX;
+    pillSwiped = false;
+  });
+  tvPill.addEventListener('pointermove', e => {
+    if (pillSwiped) return;
+    const dx = e.clientX - pillStartX;
+    if (Math.abs(dx) > 44) {
+      const ips = Object.keys(devices);
+      if (ips.length > 1) {
+        pillSwiped = true;
+        const idx = Math.max(0, ips.indexOf(selectedIp));
+        const nextIdx = (idx + (dx < 0 ? 1 : -1) + ips.length) % ips.length;
+        selectedIp = ips[nextIdx];
+        localStorage.setItem(STORAGE_SELECTED, selectedIp);
+        feedback('tap');
+        renderHeader();
+        renderTvSheet();
+        showToast(`TV: ${devices[selectedIp]}`);
+        if (useProxy) checkStatus();
+      }
+    }
+  });
+  tvPill.addEventListener('click', () => {
+    if (pillSwiped) { pillSwiped = false; return; }
+    feedback('tap');
+    openSheet('tvs');
+  });
+
+  // Safe In-App Update & Refresh for iOS Home Screen Standalone WebClips (never touches localStorage)
+  async function forceSafeRefresh() {
+    feedback('tap');
+    showToast('Refreshing app…', 1800);
     try {
-      const res = await fetch(url, { method: path.startsWith('/keypress') || path.startsWith('/launch') ? 'POST' : 'GET' });
-      const text = await res.text();
-      if (res.status === 403) throw new Error('Blocked by Roku limited ECP mode (403)');
-      if (!res.ok) throw new Error(`HTTP ${res.status}${text ? ': ' + text.slice(0, 80) : ''}`);
-      log(`${ip} ${path} → ${res.status}`);
-      return text;
-    } catch (e) {
-      log('Error: ' + e.message);
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.update().catch(() => {})));
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      await fetch('./', { cache: 'reload' }).catch(() => {});
+      await fetch('./index.html', { cache: 'reload' }).catch(() => {});
+    } catch {}
+    location.reload();
+  }
+
+  refreshAppBtn.addEventListener('click', forceSafeRefresh);
+
+  async function checkForNewBuild() {
+    const now = Date.now();
+    if (!APP_BUILD || now - lastUpdateCheck < 45000) return;
+    lastUpdateCheck = now;
+    try {
+      const res = await fetch('./index.html?_=' + now, { cache: 'no-store' });
+      if (!res.ok) return;
+      const html = await res.text();
+      const m = html.match(/<meta\s+name="app-build"\s+content="([^"]+)"/i);
+      if (m && m[1] && m[1] !== APP_BUILD) {
+        await forceSafeRefresh();
+      }
+    } catch {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForNewBuild();
+  });
+
+  // Share / Backup TVs URL (#add=Name:IP,...)
+  shareTvsBtn.addEventListener('click', async () => {
+    const hash = buildExportHash();
+    if (!hash) {
+      showToast('Add a TV first');
+      return;
+    }
+    const url = location.origin + location.pathname + hash;
+    feedback('tap');
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'My Roku TVs', url });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Backup link copied');
+    } catch {
+      prompt('Copy your Roku TV backup link:', url);
+    }
+  });
+
+  // Click Sound Preference Toggle
+  function syncPrefsUI() {
+    soundToggle.classList.toggle('on', prefs.sound);
+    soundToggle.setAttribute('aria-checked', String(prefs.sound));
+    const isSwipe = prefs.padMode === 'swipe';
+    modeDpadBtn.classList.toggle('active', !isSwipe);
+    modeDpadBtn.setAttribute('aria-selected', String(!isSwipe));
+    modeSwipeBtn.classList.toggle('active', isSwipe);
+    modeSwipeBtn.setAttribute('aria-selected', String(isSwipe));
+    dpadWrap.classList.toggle('hidden', isSwipe);
+    touchpad.classList.toggle('active', isSwipe);
+  }
+
+  soundToggle.addEventListener('click', () => {
+    prefs.sound = !prefs.sound;
+    savePrefs();
+    syncPrefsUI();
+    feedback('tap');
+    showToast(prefs.sound ? 'Click sound on' : 'Click sound off');
+  });
+
+  modeDpadBtn.addEventListener('click', () => {
+    prefs.padMode = 'dpad';
+    savePrefs();
+    syncPrefsUI();
+    feedback('tap');
+  });
+
+  modeSwipeBtn.addEventListener('click', () => {
+    prefs.padMode = 'swipe';
+    savePrefs();
+    syncPrefsUI();
+    feedback('tap');
+  });
+
+  // Roku External Control Protocol (ECP) Transport
+  async function ecp(path, label) {
+    if (!selectedIp) {
+      openSheet('tvs');
+      showToast('Add your Roku TV IP first', 1800);
+      return null;
+    }
+    pulseLed();
+    if (label) showToast(label, 950);
+
+    if (useProxy) {
+      const url = `api/ecp?ip=${encodeURIComponent(selectedIp)}&path=${encodeURIComponent(path)}`;
+      try {
+        const isPost = path.startsWith('/keypress') || path.startsWith('/keydown') || path.startsWith('/keyup') || path.startsWith('/launch');
+        const res = await fetch(url, { method: isPost ? 'POST' : 'GET' });
+        const text = await res.text();
+        if (res.status === 403) throw new Error('Roku ECP disabled (403)');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return text;
+      } catch (e) {
+        showToast(e.message, 2000);
+        return null;
+      }
+    }
+
+    const url = `http://${selectedIp}:8060${path}`;
+    try {
+      await fetch(url, { method: 'POST', mode: 'no-cors' });
+      return '';
+    } catch {
+      if (location.protocol === 'https:') {
+        updateHttpsBanner();
+        showToast('Tap "Open HTTP" at top', 2200);
+      } else {
+        showToast(`Could not reach ${selectedIp}`, 1800);
+      }
       return null;
     }
   }
 
-  const url = `http://${ip}:8060${path}`;
-  try {
-    await fetch(url, { method: 'POST', mode: 'no-cors' });
-    log(`Sent ${path} → ${ip}`);
-    return '';
-  } catch (e) {
-    if (location.protocol === 'https:') {
-      log('Blocked by HTTPS Mixed Content — open http://' + location.host + location.pathname);
-    } else {
-      log('Error: ' + e.message);
+  function sendKey(key, label) {
+    const promise = ecp('/keypress/' + encodeURIComponent(key), label);
+    if (useProxy && (key === 'Power' || key === 'PowerOff' || key === 'PowerOn')) {
+      setTimeout(checkStatus, 450);
     }
-    return null;
+    return promise;
   }
-}
 
-async function checkStatus() {
-  if (!useProxy) return;
-  const xml = await ecp('/query/device-info');
-  if (!xml) { statusEl.textContent = 'Unreachable'; return; }
-  const get = tag => {
-    const m = xml.match(new RegExp(`<${tag}>([^<]*)</${tag}>`));
-    return m ? m[1] : '';
-  };
-  const power = get('power-mode') || 'Unknown';
-  statusEl.textContent = `${power} · ${get('user-device-location')} · Roku OS ${get('software-version')}`;
-}
-
-manageBtn.addEventListener('click', () => {
-  tvPanel.classList.toggle('open');
-});
-
-tvForm.addEventListener('submit', e => {
-  e.preventDefault();
-  const name = tvNameInput.value.trim();
-  const ip = tvIpInput.value.trim();
-  if (!name || !ip) return;
-  devices[ip] = name;
-  saveStoredDevices(devices);
-  localStorage.setItem(STORAGE_SELECTED, ip);
-  tvNameInput.value = '';
-  tvIpInput.value = '';
-  renderDevices(null);
-  tvPanel.classList.remove('open');
-  log(`Added ${name} (${ip})`);
-});
-
-document.addEventListener('click', async e => {
-  const btn = e.target.closest('button');
-  if (!btn) return;
-  if (btn.dataset.key) {
-    await ecp('/keypress/' + encodeURIComponent(btn.dataset.key));
-    if (useProxy) setTimeout(checkStatus, 300);
-  } else if (btn.dataset.launch) {
-    await ecp('/launch/' + encodeURIComponent(btn.dataset.launch));
+  async function checkStatus() {
+    if (!useProxy || !selectedIp) return;
+    const xml = await ecp('/query/device-info');
+    if (!xml) {
+      activeTvSubEl.textContent = `${selectedIp} · Unreachable`;
+      return;
+    }
+    const get = tag => {
+      const m = xml.match(new RegExp(`<${tag}>([^<]*)</${tag}>`));
+      return m ? m[1] : '';
+    };
+    const power = get('power-mode') || 'Online';
+    const os = get('software-version');
+    activeTvSubEl.textContent = `${power}${os ? ' · Roku OS ' + os : ''}`;
   }
-});
 
-deviceSelect.addEventListener('change', () => {
-  localStorage.setItem(STORAGE_SELECTED, deviceSelect.value);
-  if (useProxy) checkStatus();
-});
+  // Hold-to-Repeat Engine for Remote Keys & Volume/Channel Rockers
+  let repeatDelayTimer = null;
+  let repeatIntervalTimer = null;
+  let activePressedEl = null;
 
-init();
+  function stopRepeat() {
+    clearTimeout(repeatDelayTimer);
+    clearInterval(repeatIntervalTimer);
+    repeatDelayTimer = null;
+    repeatIntervalTimer = null;
+    if (activePressedEl) {
+      activePressedEl.classList.remove('is-pressed');
+      activePressedEl = null;
+    }
+    dpadDisc.removeAttribute('data-active');
+  }
+
+  window.addEventListener('blur', stopRepeat);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopRepeat();
+  });
+
+  function startKeyPress(key, label, repeatable, el, hapticType = 'tap') {
+    stopRepeat();
+    if (el) {
+      activePressedEl = el;
+      el.classList.add('is-pressed');
+    }
+    feedback(hapticType);
+    sendKey(key, label);
+
+    if (repeatable) {
+      repeatDelayTimer = setTimeout(() => {
+        repeatIntervalTimer = setInterval(() => {
+          feedback('tick');
+          sendKey(key, label);
+        }, 108);
+      }, 360);
+    }
+  }
+
+  // Power button: Tap = Power Toggle; Long-press (500ms) = Open Inputs & Explicit Power Sheet
+  let powerLongPressTimer = null;
+  let powerLongFired = false;
+  powerBtn.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    powerLongFired = false;
+    powerBtn.classList.add('is-pressed');
+    powerLongPressTimer = setTimeout(() => {
+      powerLongFired = true;
+      powerBtn.classList.remove('is-pressed');
+      feedback('heavy');
+      openSheet('inputs');
+    }, 520);
+  });
+  function endPowerPress(fire) {
+    clearTimeout(powerLongPressTimer);
+    powerBtn.classList.remove('is-pressed');
+    if (fire && !powerLongFired) {
+      feedback('heavy');
+      sendKey('Power', 'Power');
+    }
+    powerLongFired = false;
+  }
+  powerBtn.addEventListener('pointerup', () => endPowerPress(true));
+  powerBtn.addEventListener('pointercancel', () => endPowerPress(false));
+  powerBtn.addEventListener('pointerleave', () => endPowerPress(false));
+
+  // Wire standard tactile [data-key] buttons (excluding powerBtn which has long-press)
+  document.querySelectorAll('[data-key]').forEach(btn => {
+    if (btn === powerBtn) return;
+    btn.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      try { btn.setPointerCapture(e.pointerId); } catch {}
+      const key = btn.dataset.key;
+      const label = btn.dataset.label || key;
+      const repeatable = btn.dataset.repeat === 'true';
+      startKeyPress(key, label, repeatable, btn, 'tap');
+    });
+    btn.addEventListener('pointerup', stopRepeat);
+    btn.addEventListener('pointercancel', stopRepeat);
+    btn.addEventListener('lostpointercapture', stopRepeat);
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        feedback('tap');
+        sendKey(btn.dataset.key, btn.dataset.label || btn.dataset.key);
+      }
+    });
+  });
+
+  // Circular Sculpted D-Pad Polar Hit-Testing & Hold-to-Repeat
+  function resolveDpadZone(clientX, clientY) {
+    const rect = dpadDisc.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const R = rect.width / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > R * 1.05) return null;
+    if (dist <= R * 0.41) return 'Select';
+    const deg = Math.atan2(dy, dx) * (180 / Math.PI);
+    if (deg >= -45 && deg < 45) return 'Right';
+    if (deg >= 45 && deg < 135) return 'Down';
+    if (deg >= -135 && deg < -45) return 'Up';
+    return 'Left';
+  }
+
+  const DPAD_LABELS = { Up: 'Up', Down: 'Down', Left: 'Left', Right: 'Right', Select: 'OK' };
+
+  dpadDisc.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const zone = resolveDpadZone(e.clientX, e.clientY);
+    if (!zone) return;
+    e.preventDefault();
+    try { dpadDisc.setPointerCapture(e.pointerId); } catch {}
+    stopRepeat();
+    dpadDisc.setAttribute('data-active', zone);
+    const isOk = zone === 'Select';
+    feedback(isOk ? 'heavy' : 'tap');
+    sendKey(zone, isOk ? 'OK' : '');
+
+    if (!isOk) {
+      repeatDelayTimer = setTimeout(() => {
+        repeatIntervalTimer = setInterval(() => {
+          feedback('tick');
+          sendKey(zone, '');
+        }, 105);
+      }, 350);
+    }
+  });
+  dpadDisc.addEventListener('pointerup', stopRepeat);
+  dpadDisc.addEventListener('pointercancel', stopRepeat);
+  dpadDisc.addEventListener('lostpointercapture', stopRepeat);
+
+  // Glass Touchpad Gesture Engine (Continuous Multi-Step Swipe + Tap for OK)
+  let tpPointerId = null;
+  let tpStartX = 0, tpStartY = 0;
+  let tpAnchorX = 0, tpAnchorY = 0;
+  let tpMaxDist = 0;
+  let tpSteps = 0;
+  let tpStartTime = 0;
+  const TP_STEP = 38;
+
+  function updateTouchpadAura(clientX, clientY) {
+    const rect = touchpad.getBoundingClientRect();
+    touchpadAura.style.left = (clientX - rect.left) + 'px';
+    touchpadAura.style.top = (clientY - rect.top) + 'px';
+  }
+
+  touchpad.addEventListener('pointerdown', e => {
+    if (tpPointerId !== null) return;
+    e.preventDefault();
+    tpPointerId = e.pointerId;
+    try { touchpad.setPointerCapture(e.pointerId); } catch {}
+    tpStartX = tpAnchorX = e.clientX;
+    tpStartY = tpAnchorY = e.clientY;
+    tpMaxDist = 0;
+    tpSteps = 0;
+    tpStartTime = performance.now();
+    updateTouchpadAura(e.clientX, e.clientY);
+    touchpad.classList.add('touching');
+  });
+
+  touchpad.addEventListener('pointermove', e => {
+    if (e.pointerId !== tpPointerId) return;
+    updateTouchpadAura(e.clientX, e.clientY);
+    tpMaxDist = Math.max(tpMaxDist, Math.hypot(e.clientX - tpStartX, e.clientY - tpStartY));
+    const dx = e.clientX - tpAnchorX;
+    const dy = e.clientY - tpAnchorY;
+
+    if (Math.abs(dx) >= TP_STEP || Math.abs(dy) >= TP_STEP) {
+      let dir;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        dir = dx > 0 ? 'Right' : 'Left';
+        tpAnchorX += dx > 0 ? TP_STEP : -TP_STEP;
+        tpAnchorY = e.clientY;
+      } else {
+        dir = dy > 0 ? 'Down' : 'Up';
+        tpAnchorY += dy > 0 ? TP_STEP : -TP_STEP;
+        tpAnchorX = e.clientX;
+      }
+      tpSteps++;
+      feedback('tick');
+      sendKey(dir, '');
+    }
+  });
+
+  function endTouchpad(e, allowTap) {
+    if (e.pointerId !== tpPointerId) return;
+    tpPointerId = null;
+    touchpad.classList.remove('touching');
+    if (allowTap && tpSteps === 0 && tpMaxDist < 14 && (performance.now() - tpStartTime) < 450) {
+      feedback('heavy');
+      sendKey('Select', 'OK');
+    }
+  }
+  touchpad.addEventListener('pointerup', e => endTouchpad(e, true));
+  touchpad.addEventListener('pointercancel', e => endTouchpad(e, false));
+
+  // Streaming Apps Sheet Rendering + Custom App Shortcuts
+  function renderApps() {
+    appsGrid.innerHTML = '';
+    const allApps = [...DEFAULT_APPS, ...prefs.customApps];
+    allApps.forEach((app, idx) => {
+      const isCustom = idx >= DEFAULT_APPS.length;
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'app-tile';
+      tile.style.setProperty('--tile-bg', app.bg || '#1e2236');
+      tile.style.setProperty('--badge-bg', app.badgeBg || '#6d28d9');
+      tile.style.setProperty('--badge-fg', app.badgeFg || '#ffffff');
+
+      const badge = document.createElement('span');
+      badge.className = 'app-badge';
+      badge.textContent = app.badge || app.name.slice(0, 3).toUpperCase();
+
+      const label = document.createElement('span');
+      label.className = 'app-name';
+      label.textContent = app.name;
+
+      tile.append(badge, label);
+
+      if (isCustom) {
+        const del = document.createElement('span');
+        del.className = 'app-del-mini';
+        del.textContent = '✕';
+        del.title = 'Remove shortcut';
+        del.addEventListener('click', ev => {
+          ev.stopPropagation();
+          prefs.customApps.splice(idx - DEFAULT_APPS.length, 1);
+          savePrefs();
+          renderApps();
+          feedback('tap');
+        });
+        tile.appendChild(del);
+      }
+
+      tile.addEventListener('click', () => {
+        feedback('heavy');
+        ecp('/launch/' + encodeURIComponent(app.id), `Launching ${app.name}`);
+        setTimeout(closeSheet, 200);
+      });
+
+      appsGrid.appendChild(tile);
+    });
+  }
+
+  customAppForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = customAppName.value.trim();
+    const id = customAppId.value.trim();
+    if (!name || !id) return;
+    prefs.customApps.push({
+      id,
+      name,
+      badge: name.slice(0, 3).toUpperCase(),
+      bg: '#1f1936',
+      badgeBg: '#7c3aed',
+      badgeFg: '#ffffff'
+    });
+    savePrefs();
+    customAppName.value = '';
+    customAppId.value = '';
+    renderApps();
+    feedback('tap');
+    showToast(`Added ${name}`);
+  });
+
+  // Inputs & Power Sheet Actions
+  document.querySelectorAll('[data-sheet-key]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      feedback('heavy');
+      sendKey(btn.dataset.sheetKey, btn.dataset.label || btn.dataset.sheetKey);
+      setTimeout(closeSheet, 200);
+    });
+  });
+
+  // Live Roku TV Keyboard Engine (Supports mobile QuickType/Gboard composition & paste!)
+  let kbdPrevVal = '';
+  let keyQueue = Promise.resolve();
+
+  function encodeRokuLit(ch) {
+    if (/^[a-zA-Z0-9]$/.test(ch)) return ch;
+    return Array.from(new TextEncoder().encode(ch))
+      .map(b => '%' + b.toString(16).toUpperCase().padStart(2, '0'))
+      .join('');
+  }
+
+  function enqueueEcp(path) {
+    keyQueue = keyQueue
+      .then(() => ecp(path, ''))
+      .then(() => new Promise(r => setTimeout(r, 28)))
+      .catch(() => {});
+  }
+
+  kbdInput.addEventListener('beforeinput', e => {
+    if (e.inputType === 'deleteContentBackward' && kbdPrevVal.length === 0) {
+      e.preventDefault();
+      feedback('tick');
+      enqueueEcp('/keypress/Backspace');
+    } else if (e.inputType === 'insertLineBreak') {
+      e.preventDefault();
+      feedback('tap');
+      enqueueEcp('/keypress/Enter');
+      showToast('Enter');
+    }
+  });
+
+  kbdInput.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && kbdInput.value.length === 0) {
+      e.preventDefault();
+      feedback('tick');
+      enqueueEcp('/keypress/Backspace');
+    }
+  });
+
+  kbdInput.addEventListener('input', () => {
+    const cur = kbdInput.value;
+    let common = 0;
+    const minLen = Math.min(kbdPrevVal.length, cur.length);
+    while (common < minLen && kbdPrevVal[common] === cur[common]) common++;
+
+    const deletions = kbdPrevVal.length - common;
+    const additions = Array.from(cur.slice(common));
+    kbdPrevVal = cur;
+
+    for (let i = 0; i < deletions; i++) {
+      enqueueEcp('/keypress/Backspace');
+    }
+    for (const ch of additions) {
+      enqueueEcp('/keypress/Lit_' + encodeRokuLit(ch));
+    }
+    if (deletions || additions.length) feedback('tick');
+  });
+
+  kbdForm.addEventListener('submit', e => {
+    e.preventDefault();
+    feedback('tap');
+    enqueueEcp('/keypress/Enter');
+    showToast('Enter');
+  });
+
+  kbdBackspace.addEventListener('click', () => {
+    feedback('tap');
+    if (kbdInput.value.length > 0) {
+      kbdInput.value = Array.from(kbdInput.value).slice(0, -1).join('');
+      kbdPrevVal = kbdInput.value;
+    }
+    enqueueEcp('/keypress/Backspace');
+  });
+
+  kbdSpace.addEventListener('click', () => {
+    feedback('tap');
+    kbdInput.value += ' ';
+    kbdPrevVal = kbdInput.value;
+    enqueueEcp('/keypress/Lit_%20');
+  });
+
+  kbdClear.addEventListener('click', () => {
+    feedback('tap');
+    kbdInput.value = '';
+    kbdPrevVal = '';
+    kbdInput.focus();
+  });
+
+  // Native Bottom Sheet Controller + Drag-to-Dismiss Physics
+  function openSheet(name) {
+    const target = sheets[name];
+    if (!target) return;
+    activeSheetName = name;
+    Object.entries(sheets).forEach(([k, el]) => {
+      el.classList.toggle('active', k === name);
+      el.style.transform = '';
+    });
+    document.querySelectorAll('[data-open-sheet]').forEach(b => {
+      b.classList.toggle('active', b.dataset.openSheet === name);
+    });
+    if (name === 'tvs') renderTvSheet();
+    if (name === 'apps') renderApps();
+    requestAnimationFrame(() => {
+      sheetBackdrop.classList.add('open');
+      if (name === 'keyboard') {
+        kbdInput.value = '';
+        kbdPrevVal = '';
+        setTimeout(() => kbdInput.focus(), 80);
+      }
+    });
+  }
+
+  function closeSheet() {
+    if (!activeSheetName) return;
+    if (activeSheetName === 'keyboard') kbdInput.blur();
+    if (activeSheetName === 'tvs') resetTvForm();
+    sheetBackdrop.classList.remove('open');
+    document.querySelectorAll('[data-open-sheet]').forEach(b => b.classList.remove('active'));
+    const closing = activeSheetName;
+    activeSheetName = null;
+    setTimeout(() => {
+      if (!activeSheetName && sheets[closing]) {
+        sheets[closing].classList.remove('active');
+        sheets[closing].style.transform = '';
+      }
+    }, 340);
+  }
+
+  document.querySelectorAll('[data-open-sheet]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      feedback('tap');
+      openSheet(btn.dataset.openSheet);
+    });
+  });
+
+  document.querySelectorAll('[data-close-sheet]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      feedback('tap');
+      closeSheet();
+    });
+  });
+
+  sheetBackdrop.addEventListener('click', e => {
+    if (e.target === sheetBackdrop) closeSheet();
+  });
+
+  // Drag-to-dismiss on every sheet handle zone
+  document.querySelectorAll('.sheet').forEach(sheetEl => {
+    const handle = sheetEl.querySelector('.sheet-handle-zone');
+    let dragStartY = 0;
+    let dragLastY = 0;
+    let dragStartTime = 0;
+    let dragging = false;
+
+    handle.addEventListener('pointerdown', e => {
+      dragging = true;
+      dragStartY = dragLastY = e.clientY;
+      dragStartTime = performance.now();
+      sheetEl.style.transition = 'none';
+      try { handle.setPointerCapture(e.pointerId); } catch {}
+    });
+
+    handle.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      dragLastY = e.clientY;
+      const dy = Math.max(0, dragLastY - dragStartY);
+      sheetEl.style.transform = `translateY(${dy}px)`;
+    });
+
+    function finishDrag() {
+      if (!dragging) return;
+      dragging = false;
+      sheetEl.style.transition = '';
+      const dy = dragLastY - dragStartY;
+      const dt = Math.max(1, performance.now() - dragStartTime);
+      const velocity = dy / dt;
+      if (dy > 85 || velocity > 0.5) {
+        closeSheet();
+      } else {
+        sheetEl.style.transform = '';
+      }
+    }
+
+    handle.addEventListener('pointerup', finishDrag);
+    handle.addEventListener('pointercancel', finishDrag);
+  });
+
+  // Hardware / Desktop Keyboard Shortcuts when no sheet input is active
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && activeSheetName) {
+      closeSheet();
+      return;
+    }
+    if (activeSheetName || e.target.closest('input, textarea, button')) return;
+    const map = {
+      ArrowUp: 'Up',
+      ArrowDown: 'Down',
+      ArrowLeft: 'Left',
+      ArrowRight: 'Right',
+      Enter: 'Select',
+      Backspace: 'Back',
+      Home: 'Home',
+      ' ': 'Play',
+      '*': 'Info',
+      m: 'VolumeMute',
+      M: 'VolumeMute',
+      '+': 'VolumeUp',
+      '=': 'VolumeUp',
+      '-': 'VolumeDown'
+    };
+    if (map[e.key]) {
+      e.preventDefault();
+      sendKey(map[e.key], DPAD_LABELS[map[e.key]] || map[e.key]);
+    }
+  });
+
+  // Zero-Latency Boot: Load saved TVs from localStorage immediately on frame 0!
+  function init() {
+    importFromHash();
+    devices = loadStoredDevices();
+    syncSelectedDevice();
+    syncPrefsUI();
+    renderHeader();
+    renderApps();
+
+    // If brand new user has 0 saved TVs, gently open TV setup sheet
+    const hadLocalTvs = Object.keys(devices).length > 0;
+    if (!hadLocalTvs) {
+      setTimeout(() => {
+        if (!useProxy && Object.keys(devices).length === 0) openSheet('tvs');
+      }, 350);
+    }
+
+    // Probe optional local ECP proxy in the background without blocking startup
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2200);
+    fetch('api/devices', { signal: ctrl.signal })
+      .then(async res => {
+        clearTimeout(timer);
+        const ctype = res.headers.get('content-type') || '';
+        if (!res.ok || !ctype.includes('application/json')) return;
+        const data = await res.json();
+        if (!data || typeof data.devices !== 'object') return;
+        useProxy = true;
+        proxyTls = data.tls || null;
+        devices = data.devices;
+        syncSelectedDevice();
+        renderHeader();
+        if (activeSheetName === 'tvs') renderTvSheet();
+        await checkStatus();
+        setInterval(checkStatus, 15000);
+      })
+      .catch(() => clearTimeout(timer));
+
+    // Register offline app-shell Service Worker when running in a secure context (HTTPS/localhost)
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  }
+
+  init();
+})();
 </script>
 </body>
 </html>
