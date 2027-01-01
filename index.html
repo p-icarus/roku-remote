@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Roku">
-<meta name="app-build" content="2027.01.01.2">
+<meta name="app-build" content="2027.01.01.3">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -2571,7 +2571,14 @@
         body: JSON.stringify({ ip, type: devType })
       });
       const data = await res.json();
-      if (data.ok) {
+      if (data.ok && data.alreadyPaired) {
+        feedback('heavy');
+        tvStateByIp[ip] = { ...(tvStateByIp[ip] || {}), needsPairing: false };
+        showToast(`Connected to ${devices[ip] || ip} — no PIN needed!`, 2000);
+        closeSheet();
+        closeActiveSession();
+        connectActiveDevice(ip, false);
+      } else if (data.ok) {
         showToast('Look at your TV screen for the PIN!', 2200);
         pairPinInput.focus();
       } else {
@@ -2747,7 +2754,7 @@
         const actions = document.createElement('div');
         actions.className = 'tv-actions';
 
-        if (devType === 'firetv' || devType === 'androidtv') {
+        if ((devType === 'firetv' || devType === 'androidtv') && st?.protocol !== 'On-Device') {
           const pairBtn = document.createElement('button');
           pairBtn.type = 'button';
           pairBtn.className = 'mini-icon-btn';

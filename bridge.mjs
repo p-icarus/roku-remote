@@ -74,6 +74,9 @@ const derUtcTime = str => derTag(0x17, Buffer.from(str, 'ascii'));
 const derBitString = buf => derTag(0x03, Buffer.concat([Buffer.from([0x00]), buf]));
 const derInt = buf => {
   let b = Buffer.isBuffer(buf) ? buf : Buffer.from([buf]);
+  let i = 0;
+  while (i < b.length - 1 && b[i] === 0) i++;
+  if (i > 0) b = b.subarray(i);
   if (b[0] & 0x80) b = Buffer.concat([Buffer.from([0x00]), b]);
   return derTag(0x02, b);
 };
