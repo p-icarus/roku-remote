@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Roku">
-<meta name="app-build" content="2027.01.01.1">
+<meta name="app-build" content="2027.01.01.2">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -1750,7 +1750,7 @@
 
         <div class="section-caption" style="margin-top:16px;">Universal LAN Bridge (Required for Fire TV / Soundbar)</div>
         <form class="kbd-input-row" id="bridge-form">
-          <input class="native-input" id="bridge-url" type="text" placeholder="http://192.168.1.234:8065" style="font-size:16px;">
+          <input class="native-input" id="bridge-url" type="text" placeholder="http://192.168.1.219:8065" style="font-size:16px;">
           <button type="submit" class="btn-secondary" style="padding:0 14px;">Apply</button>
         </form>
       </div>
@@ -1954,7 +1954,10 @@
   const pairPinInput = document.getElementById('pair-pin-input');
 
   const APP_BUILD = document.querySelector('meta[name="app-build"]')?.content || '';
-  const DEFAULT_LAN_BRIDGE_CANDIDATE = 'http://192.168.1.234:8065';
+  const DEFAULT_LAN_BRIDGE_CANDIDATES = [
+    'http://192.168.1.219:8065', // On-device Soundbar APK bridge (serverless!)
+    'http://192.168.1.234:8065'  // Optional PC fallback bridge
+  ];
   const TYPE_LABELS = { roku: 'Roku', firetv: 'Fire TV', androidtv: 'Android TV' };
   let lastUpdateCheck = 0;
 
@@ -3749,24 +3752,27 @@
 
   async function autoProbeLanBridge() {
     if (prefs.bridgeUrl || sameOriginBridge || location.protocol === 'https:') return;
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 1400);
-    try {
-      const res = await fetch(`${DEFAULT_LAN_BRIDGE_CANDIDATE}/api/health`, { signal: ctrl.signal });
-      clearTimeout(t);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data && data.universalBridge) {
-        autoDetectedBridgeUrl = DEFAULT_LAN_BRIDGE_CANDIDATE;
-        if (selectedIp && getDeviceType(selectedIp) !== 'roku') {
-          closeActiveSession();
-          connectActiveDevice(selectedIp, false);
+    for (const candidate of DEFAULT_LAN_BRIDGE_CANDIDATES) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 1300);
+      try {
+        const res = await fetch(`${candidate}/api/health`, { signal: ctrl.signal });
+        clearTimeout(t);
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (data && data.universalBridge) {
+          autoDetectedBridgeUrl = candidate;
+          if (selectedIp && getDeviceType(selectedIp) !== 'roku') {
+            closeActiveSession();
+            connectActiveDevice(selectedIp, false);
+          }
+          renderHeader();
+          if (activeSheetName === 'tvs') renderTvSheet();
+          return;
         }
-        renderHeader();
-        if (activeSheetName === 'tvs') renderTvSheet();
+      } catch {
+        clearTimeout(t);
       }
-    } catch {
-      clearTimeout(t);
     }
   }
 
