@@ -423,17 +423,115 @@ const FIRETV_KEY_MAP = {
 const FIRETV_APP_MAP = {
   '12': 'com.netflix.ninja',
   '837': 'com.amazon.firetv.youtube',
-  '13': 'com.amazon.avod',
+  '13': 'com.amazon.firebat',
   '291097': 'com.disney.disneyplus',
   '2285': 'com.hulu.plus',
-  '61322': 'com.wbd.stream',
+  '61322': 'com.hbo.hbonow',
   '551012': 'com.apple.atve.amazon.appletv',
   '22297': 'com.spotify.tv.android',
   '13535': 'com.plexapp.android',
-  '593099': 'com.peacock.peacockfiretv',
-  '151908': 'com.roku.web.trc',
-  '41468': 'com.adrise.tubitv'
+  '593099': 'com.peacock.peacockfiretv'
 };
+
+const FIRETV_AD_APP_PATTERNS = [
+  'tubi', 'pluto', 'com.roku.web.trc', 'therokuchannel', 'crackle', 'fawesome',
+  'xite', 'buzzfeed', 'webapp58f7ba22e0b346d9af55652dd3187ba4', 'com.imdb.livingroom',
+  'freevee', 'imdb.tv', 'shoptv', 'smithsonia', 'xumo', 'stirr', 'filmrise',
+  'localnow', 'haystack', 'redbox', 'plex.free'
+];
+
+const FIRETV_AD_NAME_PATTERNS = [
+  'watch free', 'free movies', 'free tv', 'live shopping', 'what to watch',
+  'tubi', 'pluto tv', 'crackle', 'fawesome', 'freevee', 'roku channel', 'xumo', 'buzzfeed', 'xite'
+];
+
+const FIRETV_CLEAN_NAMES = {
+  'com.amazon.firetv.youtube': 'YouTube',
+  'com.netflix.ninja': 'Netflix',
+  'com.amazon.firebat': 'Prime Video',
+  'com.amazon.avod': 'Prime Video',
+  'com.amazon.avod.thirdpartyclient': 'Prime Video',
+  'com.peacock.peacockfiretv': 'Peacock TV',
+  'com.amazon.cloud9': 'Silk',
+  'com.nordvpn.android': 'Nord VPN',
+  'com.disney.disneyplus': 'Disney+',
+  'com.hbo.hbonow': 'HBO Max',
+  'com.wbd.stream': 'HBO Max',
+  'com.hulu.plus': 'Hulu',
+  'com.dazn': 'DAZN',
+  'com.sling': 'Sling TV',
+  'com.plexapp.android': 'Plex',
+  'com.amazon.bueller.music': 'Amazon Music',
+  'com.pandora.android.gtv': 'Pandora',
+  'tunein.player': 'TuneIn',
+  'com.ionitech.airscreen': 'AirScreen',
+  'com.esaba.downloader': 'Downloader',
+  'com.estrongs.android.pop': 'File Explorer',
+  'com.amazon.bueller.photos': 'Amazon Photos',
+  'com.amazon.spiderpork': 'Amazon Luna'
+};
+
+const FIRETV_APP_ORDER = {
+  'com.amazon.firetv.youtube': 0,
+  'com.netflix.ninja': 1,
+  'com.amazon.firebat': 2,
+  'com.amazon.avod': 2,
+  'com.peacock.peacockfiretv': 3,
+  'com.amazon.cloud9': 4,
+  'com.nordvpn.android': 5,
+  'com.disney.disneyplus': 10,
+  'com.hbo.hbonow': 11,
+  'com.wbd.stream': 11,
+  'com.hulu.plus': 12,
+  'com.dazn': 13,
+  'com.sling': 14,
+  'com.plexapp.android': 15,
+  'com.amazon.bueller.music': 20,
+  'com.pandora.android.gtv': 21,
+  'tunein.player': 22,
+  'com.ionitech.airscreen': 30,
+  'com.esaba.downloader': 31,
+  'com.estrongs.android.pop': 32,
+  'com.amazon.bueller.photos': 33,
+  'com.amazon.spiderpork': 34
+};
+
+export function curateFireTvApps(rawApps) {
+  const seen = new Set();
+  const out = [];
+  let hasPrime = false;
+  for (const a of (rawApps || [])) {
+    const id = String(a.appId || a.packageName || a.id || '').trim();
+    const rawName = String(a.name || a.title || '').trim();
+    if (!id || !rawName || seen.has(id)) continue;
+    const lid = id.toLowerCase();
+    const lname = rawName.toLowerCase();
+    if (FIRETV_AD_APP_PATTERNS.some(p => lid.includes(p))) continue;
+    if (FIRETV_AD_NAME_PATTERNS.some(p => lname.includes(p))) continue;
+    seen.add(id);
+    let name = FIRETV_CLEAN_NAMES[id] || rawName;
+    if (!FIRETV_CLEAN_NAMES[id]) {
+      for (const sep of [': ', ' - ', ' | ', ' – ']) {
+        const idx = name.indexOf(sep);
+        if (idx > 1) name = name.slice(0, idx).trim();
+      }
+      name = name.replace(/\s+for\s+(Fire\s*TV|TV)$/i, '').trim() || rawName;
+    }
+    if (name.toLowerCase() === 'prime video') hasPrime = true;
+    const icon = a.icon || a.iconArtSmallUri || a.iconArtUrl || a.iconUrl || a.artUrl || '';
+    out.push({ id, name, icon });
+  }
+  if (!hasPrime) {
+    out.push({ id: 'com.amazon.firebat', name: 'Prime Video', icon: '' });
+  }
+  out.sort((x, y) => {
+    const px = FIRETV_APP_ORDER[x.id] ?? 100;
+    const py = FIRETV_APP_ORDER[y.id] ?? 100;
+    if (px !== py) return px - py;
+    return x.name.localeCompare(y.name);
+  });
+  return out;
+}
 
 async function executeFireTvCommand(ipSpec, cmd) {
   const store = loadAuthStore();
@@ -481,6 +579,16 @@ async function executeFireTvCommand(ipSpec, cmd) {
 
   if (cmd.action === 'launch') {
     const pkg = FIRETV_APP_MAP[cmd.appId] || cmd.appId;
+    if (pkg === 'com.amazon.firebat' || pkg === 'com.amazon.avod') {
+      let r = await fireTvRequest(ipSpec, '/v1/FireTV/app/com.amazon.firebat', { method: 'POST', token });
+      if (r.status === 0 || r.status >= 400) {
+        r = await fireTvRequest(ipSpec, '/v1/FireTV/app/com.amazon.avod', { method: 'POST', token });
+      }
+      if (r.status === 0 || r.status >= 400) {
+        r = await fireTvRequest(ipSpec, '/v1/FireTV/app/com.amazon.avod.thirdpartyclient', { method: 'POST', token });
+      }
+      return { status: r.status || 502, needsPairing: r.status === 401 || r.status === 403 };
+    }
     let r = await fireTvRequest(ipSpec, `/v1/FireTV/app/${encodeURIComponent(pkg)}`, { method: 'POST', token });
     if (r.status === 404) {
       r = await fireTvRequest(ipSpec, `/v1/FireTV/apps/${encodeURIComponent(pkg)}`, { method: 'POST', token });
@@ -494,9 +602,7 @@ async function executeFireTvCommand(ipSpec, cmd) {
       try {
         const list = JSON.parse(r.body);
         const arr = Array.isArray(list) ? list : (Array.isArray(list.apps) ? list.apps : []);
-        const apps = arr
-          .map(a => ({ id: a.appId || a.packageName || a.id, name: a.name || a.title || '', icon: a.iconArtUrl || '' }))
-          .filter(a => a.id && a.name);
+        const apps = curateFireTvApps(arr);
         return { status: 200, apps };
       } catch {}
     }
